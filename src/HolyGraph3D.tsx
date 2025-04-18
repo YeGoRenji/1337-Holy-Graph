@@ -1,5 +1,5 @@
 import { Color, useFrame } from "@react-three/fiber"
-import { FdfPlanet, GrayPlanet } from "./Planets"
+import { FdfPlanet, FractolPlanet, GrayPlanet } from "./Planets"
 import { Vector3, BackSide, Mesh, MathUtils } from "three";
 import { RefObject, useRef } from "react";
 import { CameraControls, Circle, Outlines, Ring, Sphere } from "@react-three/drei";
@@ -36,31 +36,36 @@ function HolyGraph3D({}: Props) {
   const fdfRef = useRef<Mesh>(null)
   const fdfRef2 = useRef<Mesh>(null)
   const libftRef = useRef<Mesh>(null)
+  const fractolRef = useRef<Mesh>(null)
   const cameraControlsRef = useRef<CameraControls>(null);
 
 
   return (
     <>
-      <FdfPlanet onClick={(mesh) => cameraControlsRef.current?.setTarget(mesh.position.x, mesh.position.y, mesh.position.z, true)} meshRef={fdfRef} meshProps={{position: [0, 0, 0]}} radius={0.5} detail={2} rotationSpeed={2}/>
-      <FdfPlanet onClick={(mesh) => cameraControlsRef.current?.setTarget(mesh.position.x, mesh.position.y, mesh.position.z, true)} meshRef={fdfRef2} meshProps={{position: [0, 0, 0]}} radius={0.5} detail={2} rotationSpeed={2}/>
-
+      
       <GrayPlanet
         meshRef={libftRef}
         meshProps={{ position: 0 }}
-        onClick={() => {} } radius={0.5} detail={10} rotationSpeed={1}
+        onClick={() => {}} radius={0.5} detail={10} rotationSpeed={1}
+      />
+
+      <FdfPlanet onClick={(mesh) => cameraControlsRef.current?.setTarget(mesh.position.x, mesh.position.y, mesh.position.z, true)} meshRef={fdfRef} meshProps={{position: [0, 0, 0]}} radius={0.5} detail={2} rotationSpeed={2}/>
+
+      <FractolPlanet meshRef={fractolRef} meshProps={{ position: 0 }}
+        onClick={() => {}} radius={0} detail={0} rotationSpeed={2}
       />
 
       <Orbit group={[]} radius={10} color={"white"}/>
-      <Orbit group={[fdfRef, fdfRef2]} radius={4} color={"white"}/>
+      <Orbit group={[fdfRef, fractolRef]} radius={4} color={"white"}/>
       <Orbit group={[]} radius={2} color={"white"}/>
 
-      <CameraControls
+      {/* <CameraControls
         ref={cameraControlsRef}
         minDistance={10}
         maxDistance={69}
         dragToOffset={false}
         makeDefault
-      />
+      /> */}
       {/* <Orbit radius={1} color={"white"}/> */}
       {/* <Ring args={[0.89, 0.9]}/> */}
     </>

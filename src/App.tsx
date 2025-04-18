@@ -1,8 +1,9 @@
 // import { useState } from 'react'
 
-import { OrbitControls, Sphere, Wireframe } from "@react-three/drei"
+import { Helper, OrbitControls, Sphere, Wireframe } from "@react-three/drei"
 import { Canvas, useFrame } from "@react-three/fiber"
 import HolyGraph3D from "./HolyGraph3D"
+import { BoxHelper } from "three"
 
 
 
@@ -41,14 +42,20 @@ function App() {
   return (
     <>
       <Canvas style={{height: "100vh", backgroundColor: "#000000"}}>
-        <ambientLight intensity={Math.PI / 2} />
+        <ambientLight intensity={5}/>
+        <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} decay={0} intensity={Math.PI}>
+          <Helper type={BoxHelper} args={['royalblue']} />
+        </spotLight>
         {/*
-        <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} decay={0} intensity={Math.PI} />
         <pointLight position={[-10, -10, -10]} decay={0} intensity={Math.PI} /> */}
 
         <HolyGraph3D/>
 
-        <OrbitControls/>
+        <OrbitControls
+          minDistance={2}
+          maxDistance={69}
+          enablePan={false}
+        />
       </Canvas>
     </>
   )
