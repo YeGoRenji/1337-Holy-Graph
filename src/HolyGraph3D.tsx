@@ -1,5 +1,5 @@
 import { Color, useFrame } from "@react-three/fiber"
-import { FdfPlanet, FractolPlanet, GrayPlanet } from "./Planets"
+import { Cub3DPlanet, FdfPlanet, FractolPlanet, GrayPlanet, SoLongPlanet } from "./Planets"
 import { Vector3, BackSide, Mesh, MathUtils } from "three";
 import { RefObject, useRef } from "react";
 import { CameraControls, Circle, Outlines, Ring, Sphere } from "@react-three/drei";
@@ -16,7 +16,7 @@ function Orbit({group, radius, color}: {group: RefObject<Mesh | null>[], radius:
   })
 
   return (
-    <Ring args={[radius, radius + 0.03]}>
+    <Ring args={[radius, radius + 0.01]}>
       <meshBasicMaterial color={color} side={2}/>
     </Ring>
     // <Sphere args={[radius]} >
@@ -37,16 +37,27 @@ function HolyGraph3D({}: Props) {
   const fdfRef2 = useRef<Mesh>(null)
   const libftRef = useRef<Mesh>(null)
   const fractolRef = useRef<Mesh>(null)
+  const soLongRef = useRef<Mesh>(null)
+  const cub3DRef = useRef<Mesh>(null)
   const cameraControlsRef = useRef<CameraControls>(null);
 
 
   return (
     <>
+      <SoLongPlanet meshRef={soLongRef} meshProps={{
+        position: 0
+      }} onClick={() => {} }
+      radius={0} detail={0} rotationSpeed={2}/>
       
-      <GrayPlanet
+      {/* <GrayPlanet
         meshRef={libftRef}
         meshProps={{ position: 0 }}
-        onClick={() => {}} radius={0.5} detail={10} rotationSpeed={1}
+        onClick={() => {}} radius={0.5} detail={1} rotationSpeed={2}
+      /> */}
+      <Cub3DPlanet
+        meshRef={cub3DRef}
+        meshProps={{ position: 0 }}
+        onClick={() => {}} radius={0.5} detail={1} rotationSpeed={0}
       />
 
       <FdfPlanet onClick={(mesh) => cameraControlsRef.current?.setTarget(mesh.position.x, mesh.position.y, mesh.position.z, true)} meshRef={fdfRef} meshProps={{position: [0, 0, 0]}} radius={0.5} detail={2} rotationSpeed={2}/>
@@ -56,7 +67,7 @@ function HolyGraph3D({}: Props) {
       />
 
       <Orbit group={[]} radius={10} color={"white"}/>
-      <Orbit group={[fdfRef, fractolRef]} radius={4} color={"white"}/>
+      <Orbit group={[fdfRef, fractolRef, soLongRef]} radius={4} color={"white"}/>
       <Orbit group={[]} radius={2} color={"white"}/>
 
       {/* <CameraControls

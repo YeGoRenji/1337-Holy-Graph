@@ -4,6 +4,7 @@ import { Helper, OrbitControls, Sphere, Wireframe } from "@react-three/drei"
 import { Canvas, useFrame } from "@react-three/fiber"
 import HolyGraph3D from "./HolyGraph3D"
 import { BoxHelper } from "three"
+import { Suspense } from "react"
 
 
 
@@ -49,12 +50,15 @@ function App() {
         {/*
         <pointLight position={[-10, -10, -10]} decay={0} intensity={Math.PI} /> */}
 
-        <HolyGraph3D/>
+        <Suspense fallback={null}>
+          <HolyGraph3D/>
+        </Suspense>
 
         <OrbitControls
           minDistance={2}
           maxDistance={69}
           enablePan={false}
+          makeDefault
         />
       </Canvas>
     </>
