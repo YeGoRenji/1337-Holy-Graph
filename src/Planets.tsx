@@ -1,7 +1,7 @@
 import { Mask, PivotControls, Sphere, useAnimations, useMask } from "@react-three/drei"
 import { useFrame, Vector3 as Vector3Type } from "@react-three/fiber"
 import { FC, RefObject, useEffect, useRef, useState } from "react"
-import { Mesh, RepeatWrapping, Vector3 } from "three"
+import { BackSide, BoxGeometry, MathUtils, Mesh, Object3D, RepeatWrapping, Vector3 } from "three"
 import { useGLTF, useTexture, } from '@react-three/drei'
 import fractolPath from './assets/models/Fractol.glb'
 import fractolBaseMap from './assets/textures/MandelBrotSet.png'
@@ -11,6 +11,7 @@ import fractolNormal from './assets/textures/MandelBrotSetNormalMap.png'
 import pacmanPath from './assets/models/PACMAN.glb'
 
 import pumpkinPath from './assets/models/pumpkinGeometry.glb'
+import { Base, Brush, Geometry, Intersection, ReverseSubtraction, Subtraction, useCSG } from "@react-three/csg"
 
 type PlanetProps = {
   meshRef: RefObject<Mesh | null>
@@ -173,8 +174,6 @@ const SoLongPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, det
 const Cub3DPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, rotationSpeed}) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
-  const { nodes } = useGLTF(pumpkinPath)
-  const stencil = useMask(1)
 
   useFrame((_state, delta) => {
     if (meshRef.current) {
@@ -185,41 +184,68 @@ const Cub3DPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, deta
 
   return (
     <group ref={meshRef} 
-      // onPointerEnter={() => setHovered(true)}
-      // onPointerOut={() => setHovered(false)}
+      onPointerEnter={() => setHovered(true)}
+      onPointerOut={() => setHovered(false)}
       >
-
-      <CubeMask/>
+      <Pumpkin/>
       <mesh>
-        <sphereGeometry args={[0.5]}/>
-        <meshBasicMaterial {...stencil}/>
-      </mesh>
-      <mesh castShadow receiveShadow dispose={null} rotation={[Math.PI / 2, 0, 0]} geometry={nodes.Pumpkin.geometry}>
-        {/* <wireframeShaderMaterial wireframeColor={new Color(1, 0, 0)} edgeThreshold={1} /> */}
-        {/* <meshBasicMaterial wireframe/> */}
-        {/* <meshBasicMaterial {...stencil}/> */}
-        <meshPhongMaterial color="#FF8080" {...stencil}/>
-      </mesh>
-      <mesh visible={false}>
-        <icosahedronGeometry args={[radius, detail]} />
+        <sphereGeometry args={[radius, detail * 16, detail * 8]} />
+        <meshStandardMaterial flatShading color={"#202020"}/>
       </mesh>
     </group>
   )
 }
 
-const CubeMask: FC<{args?: []}> = ({args = [2, 2, 2]}) => (
-  <group>
-    <PivotControls depthTest={false}>
-      <Mask id={1}>
-        <boxGeometry args={args}/>
-      </Mask>
-      <mesh>
-        <boxGeometry args={args}/>
-        <meshBasicMaterial wireframe/>
-      </mesh>
-    </PivotControls>
-  </group>
-)
+const Pumpkin: FC<{}> = (props) => {
+  const { nodes } = useGLTF(pumpkinPath)
+  const ref = useRef<Object3D>(null)
+  // const { update } = useCSG()
+  return (
+    <mesh dispose={null} ref={ref} rotation={[Math.PI / 2,  0, 0]}>
+      <meshStandardMaterial color={"#FF0000"}/>
+      <Geometry>
+        <Base geometry={nodes.Pumpkin.geometry}/>
+        <Cutter onRotate={() => ref.current?.rotation.set(randomRot(), randomRot(), randomRot())}/>
+      </Geometry>
+    </mesh>
+  )
+}
+
+const randomRot = () => {
+  return Math.random() * 360;
+}
+
+
+const Cutter: FC<any> = ({onRotate}) => {
+  const { update } = useCSG()
+  // const scale = new Vector3()
+  const ref = useRef<Brush>(null)
+  const scale = new Vector3(1, 1, 1);
+  // let x = 0;
+
+  useFrame((_state, delta) => {
+    // x++;
+    if (ref.current) {
+      // ref.current.scale.set(1, MathUtils.pingpong(_state.clock.elapsedTime, 1.8), 1)
+      if (ref.current.position.y <= -0.8) 
+      {
+        onRotate()
+        ref.current.position.set(0, 0.8, 0);
+      }
+      ref.current.translateY(-delta);
+      update()
+    }
+  })
+
+  return (
+    // <PivotControls onDrag={update}>
+      <Intersection position={[0, 0.8, 0]} ref={ref}>
+          <boxGeometry args={[1.2,0.2,1.2]}/>
+      </Intersection>
+    // </PivotControls>
+  )
+}
+
 
 export {
   GrayPlanet,
