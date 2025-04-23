@@ -1,10 +1,14 @@
 // import { useState } from 'react'
 
 import { Helper, OrbitControls, Sphere, Stars, Wireframe } from "@react-three/drei"
-import { Canvas, useFrame } from "@react-three/fiber"
+import { Canvas, extend, useFrame } from "@react-three/fiber"
 import HolyGraph3D from "./HolyGraph3D"
-import { BoxHelper } from "three"
 import { Suspense } from "react"
+import ScanMaterial from "./materials/ScanMaterial"
+import DottedScanMaterial from "./materials/DottedScanMaterial"
+
+extend({ ScanMaterial })
+extend({ DottedScanMaterial })
 
 function App() {
 

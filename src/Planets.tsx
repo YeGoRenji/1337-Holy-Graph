@@ -1,17 +1,15 @@
-import { Mask, PivotControls, Sphere, useAnimations, useMask } from "@react-three/drei"
-import { useFrame, Vector3 as Vector3Type } from "@react-three/fiber"
+import { Float, MeshTransmissionMaterial, Outlines, Point, Points, Sphere, useAnimations } from "@react-three/drei"
+import { useFrame, useThree, Vector3 as Vector3Type } from "@react-three/fiber"
 import { FC, RefObject, useEffect, useRef, useState } from "react"
-import { BackSide, BoxGeometry, MathUtils, Mesh, Object3D, RepeatWrapping, Vector3 } from "three"
+import { BackSide, CircleGeometry, DoubleSide, FrontSide, MathUtils, Mesh, Object3D, RepeatWrapping, SphereGeometry, Vector3 } from "three"
 import { useGLTF, useTexture, } from '@react-three/drei'
+
 import fractolPath from './assets/models/Fractol.glb'
 import fractolBaseMap from './assets/textures/MandelBrotSet.png'
 import fractolDisplacement from './assets/textures/MandelBrotSetDisplacement.png'
 import fractolNormal from './assets/textures/MandelBrotSetNormalMap.png'
-
 import pacmanPath from './assets/models/PACMAN.glb'
-
 import pumpkinPath from './assets/models/pumpkinGeometry.glb'
-import { Base, Brush, Geometry, Intersection, ReverseSubtraction, Subtraction, useCSG } from "@react-three/csg"
 
 type PlanetProps = {
   meshRef: RefObject<Mesh | null>
@@ -74,7 +72,6 @@ const GrayPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detai
       onPointerOut={() => setHovered(false)}
       >
         <icosahedronGeometry args={[radius, detail]} />
-        {/* <sphereGeometry  args={[hovered ? radius * 1.2 : radius]}/> */}
         <meshMatcapMaterial flatShading color={"#696969"}/>
     </mesh>
   )
@@ -187,7 +184,7 @@ const Cub3DPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, deta
       onPointerEnter={() => setHovered(true)}
       onPointerOut={() => setHovered(false)}
       >
-      <Pumpkin/>
+      <Pumpkin radius={radius}/>
       <mesh>
         <sphereGeometry args={[radius, detail * 16, detail * 8]} />
         <meshStandardMaterial flatShading color={"#202020"}/>
@@ -196,17 +193,37 @@ const Cub3DPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, deta
   )
 }
 
-const Pumpkin: FC<{}> = (props) => {
+const Pumpkin: FC<{radius: number}> = ({radius}) => {
   const { nodes } = useGLTF(pumpkinPath)
   const ref = useRef<Object3D>(null)
-  // const { update } = useCSG()
+  const shaderRef = useRef<any>(null)
+
+  useFrame((_state, delta) => {
+    if (shaderRef.current)
+    {
+      if (shaderRef.current.uH <= -1) {
+        ref.current?.rotation.set(randomRot(), randomRot(), randomRot())
+        shaderRef.current.uH = 0.6
+      }
+      shaderRef.current.uH -= delta * 0.5
+    }
+    // if (h.current <= -0.8) {
+    //   ref.current?.rotation.set(randomRot(), randomRot(), randomRot())
+    //   h.current = 0.6
+    // }
+    // h.current -= delta
+    // if (h.current > 2.0) h.current = -2.0
+    // if (shaderRef.current) shaderRef.current.uH = h.current
+  })
+
   return (
-    <mesh dispose={null} ref={ref} rotation={[Math.PI / 2,  0, 0]}>
-      <meshStandardMaterial color={"#FF0000"}/>
-      <Geometry>
+    <mesh geometry={nodes.Pumpkin.geometry} dispose={null} ref={ref} rotation={[Math.PI / 2,  0, 0]}>
+      {/* <meshStandardMaterial color={"#FF0000"}/> */}
+      <scanMaterial ref={shaderRef}/>
+      {/* <Geometry>
         <Base geometry={nodes.Pumpkin.geometry}/>
-        <Cutter onRotate={() => ref.current?.rotation.set(randomRot(), randomRot(), randomRot())}/>
-      </Geometry>
+        <Cutter radius={radius} onRotate={() => ref.current?.rotation.set(randomRot(), randomRot(), randomRot())}/>
+      </Geometry> */}
     </mesh>
   )
 }
@@ -215,42 +232,121 @@ const randomRot = () => {
   return Math.random() * 360;
 }
 
-
-const Cutter: FC<any> = ({onRotate}) => {
-  const { update } = useCSG()
-  // const scale = new Vector3()
-  const ref = useRef<Brush>(null)
-  const scale = new Vector3(1, 1, 1);
-  // let x = 0;
-
-  useFrame((_state, delta) => {
-    // x++;
-    if (ref.current) {
-      // ref.current.scale.set(1, MathUtils.pingpong(_state.clock.elapsedTime, 1.8), 1)
-      if (ref.current.position.y <= -0.8) 
-      {
-        onRotate()
-        ref.current.position.set(0, 0.8, 0);
-      }
-      ref.current.translateY(-delta);
-      update()
-    }
-  })
-
-  return (
-    // <PivotControls onDrag={update}>
-      <Intersection position={[0, 0.8, 0]} ref={ref}>
-          <boxGeometry args={[1.2,0.2,1.2]}/>
-      </Intersection>
-    // </PivotControls>
-  )
+const circleSizeFunc = (x: number) => {
+  if (x <= -0.5 || x >= 0.5) {
+    return 0
+  }
+  return Math.sqrt(1 - 4 * x * x)
 }
 
+const MiniRTPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, rotationSpeed}) => {
+  const [hovered, setHovered] = useState(false);
+  const scale = new Vector3()
+  const shaderRef = useRef<any>(null)
+  const ref = useRef<Object3D>(null)
+  const [currentShape, setCurrentShape] = useState(0);
+  const shapes_len = 4;
+  const scannerRef = useRef<Object3D>(null)
+
+  useFrame((_state, delta) => {
+    if (meshRef.current) {
+      meshRef.current.rotateZ(delta * rotationSpeed)
+      // meshRef.current.rotateY(delta * 0.5)
+      meshRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+    }
+    // if (ref.current) {
+    //   ref.current.rotateZ(delta * 0.5)
+    // }
+
+    if (shaderRef.current)
+    {
+      if (shaderRef.current.uH <= -1) {
+        ref.current?.rotation.set(randomRot(), randomRot(), randomRot())
+        shaderRef.current.uH = 0.6
+        scannerRef.current?.position.set(0, shaderRef.current.uH, 0);
+        setCurrentShape(curr => (curr + 1) % shapes_len)
+      }
+      shaderRef.current.uH -= delta * 0.2
+      scannerRef.current?.position.set(0, shaderRef.current.uH, 0);
+      if (scannerRef.current?.position.y)
+      {
+        let size = circleSizeFunc(scannerRef.current?.position.y)
+        scannerRef.current?.scale.set(size, size, 0)
+      }
+      // scannerRef.current.
+    }
+  })
+  const { camera } = useThree();
+  return (
+    <group ref={meshRef}
+      onPointerEnter={() => setHovered(true)}
+      onPointerOut={() => setHovered(false)}
+      >
+      <mesh>
+          <sphereGeometry  args={[radius]}/>
+          <meshMatcapMaterial transparent opacity={0.2} color={"#FF5050"}/>
+          {/* <MeshTransmissionMaterial transparent/> */}
+          <Outlines transparent thickness={4} color={"#FF5050"}/>
+      </mesh>
+      <group ref={ref}>
+        <mesh>
+          {currentShape === 0 && <coneGeometry args={[radius / 2, radius * 0.9]}/>}
+          {currentShape === 1 && <sphereGeometry args={[radius * 0.7]}/>}
+          {currentShape === 2 && <cylinderGeometry args={[radius / 2, radius / 2, 0.5]}/>}
+          {currentShape === 3 && <boxGeometry args={[radius, radius, radius]}/>}
+          <dottedScanMaterial side={DoubleSide} color={[1, 0.3, 0.3]} cameraPosition={camera.position} ref={shaderRef}/>
+        </mesh>
+        <mesh renderOrder={-1} rotation={[Math.PI/2, 0, 0]} ref={scannerRef}>
+          <circleGeometry args={[radius]}/>
+          <meshBasicMaterial side={DoubleSide} transparent opacity={0.2}  color={"#FFFFFF"}/>
+        </mesh>
+      </group>
+
+      {/* <Float
+        speed={3} // Animation speed, defaults to 1
+        rotationIntensity={4} // XYZ rotation intensity, defaults to 1
+        floatIntensity={1} // Up/down float intensity, works like a multiplier with floatingRange,defaults to 1
+        floatingRange={[-0.2, 0.2]} // Range of y-axis values the object will float within, defaults to [-0.1,0.1]
+      >
+        <mesh>
+          <coneGeometry args={[radius * 0.2 / 2, radius * 0.2 * 0.9]}/>
+        </mesh>
+      </Float> */}
+
+      {/* <mesh>
+        <sphereGeometry args={[radius * 0.2 * 0.7]}/>
+      </mesh>
+      <mesh>
+        <cylinderGeometry args={[radius * 0.2 / 2, radius * 0.2 / 2, 0.5]}/>
+      </mesh>
+      <mesh>
+        <planeGeometry args={[radius * 0.2, radius * 0.2]}/>
+      </mesh> */}
+
+
+      {/* <Points geometry={new SphereGeometry()} > */}
+        {/* <sphereGeometry args={[radius / 2]}/> */}
+        {/* <pointsMaterial/> */}
+      {/* </Points> */}
+
+      {/* <mesh ref={ref}>
+        <sphereGeometry args={[radius / 2, radius * 0.9]}/>
+        <scanMaterial ref={shaderRef}/>
+      </mesh>
+
+      <mesh ref={ref}>
+        <coneGeometry args={[radius / 2, radius * 0.9]}/>
+        <scanMaterial ref={shaderRef}/>
+      </mesh> */}
+    </group>
+  )
+}
 
 export {
   GrayPlanet,
   FdfPlanet,
   FractolPlanet,
   SoLongPlanet,
-  Cub3DPlanet
+  Cub3DPlanet,
+  MiniRTPlanet
 }
