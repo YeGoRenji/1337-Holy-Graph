@@ -1,8 +1,8 @@
 import { Color, useFrame } from "@react-three/fiber"
-import { Cub3DPlanet, FdfPlanet, FractolPlanet, GrayPlanet, MiniRTPlanet, SoLongPlanet } from "./Planets"
+import { Cub3DPlanet, FdfPlanet, FractolPlanet, GrayPlanet, MiniRTPlanet, SoLongPlanet, TranscendencePlanet } from "./Planets"
 import { Vector3, BackSide, Mesh, MathUtils } from "three";
-import { RefObject, useRef } from "react";
-import { CameraControls, Circle, Outlines, Ring, Sphere } from "@react-three/drei";
+import { RefObject, Suspense, useRef } from "react";
+import { Bounds, CameraControls, Circle, Outlines, Ring, Sphere, useBounds } from "@react-three/drei";
 
 type Props = {}
 
@@ -16,7 +16,7 @@ function Orbit({group, radius, color, rotPerSec = 0.1}: {group: RefObject<Mesh |
   })
 
   return (
-    <Ring args={[radius, radius + 0.01]}>
+    <Ring args={[radius, radius + 0.01, 64]}>
       <meshBasicMaterial color={color} side={2}/>
     </Ring>
     // <Sphere args={[radius]} >
@@ -39,6 +39,7 @@ function HolyGraph3D({}: Props) {
   const soLongRef = useRef<Mesh>(null)
   const cub3DRef = useRef<Mesh>(null)
   const miniRTRef = useRef<Mesh>(null)
+  const transRef = useRef<Mesh>(null)
   const cameraControlsRef = useRef<CameraControls>(null);
 
 
@@ -65,7 +66,6 @@ function HolyGraph3D({}: Props) {
       />
 
       {/** Circle 4 */}
-
       <Cub3DPlanet
         meshRef={cub3DRef}
         meshProps={{ position: 0 }}
@@ -78,11 +78,17 @@ function HolyGraph3D({}: Props) {
         onClick={() => {}} radius={0.5} detail={1} rotationSpeed={0}
       />
 
+      {/** Circle 6 */}
+      <TranscendencePlanet
+        meshRef={transRef}
+        meshProps={{ position: 0 }}
+        onClick={() => {}} radius={0.5} detail={4} rotationSpeed={0}
+      />
 
 
       <Orbit group={[]} radius={2} color={"white"}/>
       <Orbit group={[fdfRef, fractolRef, soLongRef]} radius={4} color={"white"}/>
-      <Orbit group={[cub3DRef]} radius={10} color={"white"} rotPerSec={0.05}/>
+      <Orbit group={[cub3DRef, miniRTRef]} radius={10} color={"white"} rotPerSec={0.05}/>
 
       {/* <CameraControls
         ref={cameraControlsRef}

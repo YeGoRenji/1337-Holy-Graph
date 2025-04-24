@@ -1,7 +1,7 @@
-import { Float, MeshTransmissionMaterial, Outlines, Point, Points, Sphere, useAnimations } from "@react-three/drei"
+import { Outlines, Sphere, Trail, useAnimations } from "@react-three/drei"
 import { useFrame, useThree, Vector3 as Vector3Type } from "@react-three/fiber"
 import { FC, RefObject, useEffect, useRef, useState } from "react"
-import { BackSide, CircleGeometry, DoubleSide, FrontSide, MathUtils, Mesh, Object3D, RepeatWrapping, SphereGeometry, Vector3 } from "three"
+import { DoubleSide, FrontSide, MathUtils, Mesh, Object3D, RepeatWrapping, SphereGeometry, Vector3 } from "three"
 import { useGLTF, useTexture, } from '@react-three/drei'
 
 import fractolPath from './assets/models/Fractol.glb'
@@ -80,6 +80,7 @@ const GrayPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detai
 const FractolPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, rotationSpeed}) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
+  const shaderRef = useRef<any>(null)
 
   const { nodes } = useGLTF(fractolPath)
   const [colorMap, displacement, normalMap] = useTexture([
@@ -95,6 +96,10 @@ const FractolPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, de
       meshRef.current.rotateZ(delta * rotationSpeed)
       meshRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
     }
+    if (shaderRef.current)
+    {
+      shaderRef.current.time = _state.clock.elapsedTime;
+    }
   })
 
   return (
@@ -105,6 +110,7 @@ const FractolPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, de
       >
       <mesh geometry={nodes.Fractol.geometry}>
         <meshStandardMaterial color={"#FF9000"} map={colorMap} normalScale={2} displacementMap={displacement} displacementScale={0.05}  normalMap={normalMap}/>
+        {/* <fractalMaterial ref={shaderRef}/> */}
       </mesh>
     </group>
   )
@@ -187,7 +193,7 @@ const Cub3DPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, deta
       <Pumpkin radius={radius}/>
       <mesh>
         <sphereGeometry args={[radius, detail * 16, detail * 8]} />
-        <meshStandardMaterial flatShading color={"#202020"}/>
+        <meshMatcapMaterial color={"#303030"}/>
       </mesh>
     </group>
   )
@@ -301,44 +307,85 @@ const MiniRTPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, det
           <meshBasicMaterial side={DoubleSide} transparent opacity={0.2}  color={"#FFFFFF"}/>
         </mesh>
       </group>
+    </group>
+  )
+}
 
-      {/* <Float
-        speed={3} // Animation speed, defaults to 1
-        rotationIntensity={4} // XYZ rotation intensity, defaults to 1
-        floatIntensity={1} // Up/down float intensity, works like a multiplier with floatingRange,defaults to 1
-        floatingRange={[-0.2, 0.2]} // Range of y-axis values the object will float within, defaults to [-0.1,0.1]
+const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, rotationSpeed}) => {
+  const [hovered, setHovered] = useState(false);
+  const scale = new Vector3()
+
+  useFrame((_state, delta) => {
+    if (meshRef.current) {
+      meshRef.current.rotateZ(delta * rotationSpeed)
+      meshRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+    }
+  })
+
+  return (
+    <group ref={meshRef}
+      onPointerEnter={() => setHovered(true)}
+      onPointerOut={() => setHovered(false)}
       >
         <mesh>
-          <coneGeometry args={[radius * 0.2 / 2, radius * 0.2 * 0.9]}/>
+          <icosahedronGeometry args={[radius, detail]} />
+          <meshMatcapMaterial color={"#505050"}/>
         </mesh>
-      </Float> */}
-
-      {/* <mesh>
-        <sphereGeometry args={[radius * 0.2 * 0.7]}/>
-      </mesh>
-      <mesh>
-        <cylinderGeometry args={[radius * 0.2 / 2, radius * 0.2 / 2, 0.5]}/>
-      </mesh>
-      <mesh>
-        <planeGeometry args={[radius * 0.2, radius * 0.2]}/>
-      </mesh> */}
-
-
-      {/* <Points geometry={new SphereGeometry()} > */}
-        {/* <sphereGeometry args={[radius / 2]}/> */}
-        {/* <pointsMaterial/> */}
-      {/* </Points> */}
-
-      {/* <mesh ref={ref}>
-        <sphereGeometry args={[radius / 2, radius * 0.9]}/>
-        <scanMaterial ref={shaderRef}/>
-      </mesh>
-
-      <mesh ref={ref}>
-        <coneGeometry args={[radius / 2, radius * 0.9]}/>
-        <scanMaterial ref={shaderRef}/>
-      </mesh> */}
+        <Racketta radius={0.55} planetRef={meshRef}/>
+        <Ball radius={0.55} />
+        <Racketta side={-1} radius={0.55} planetRef={meshRef}/>
     </group>
+  )
+}
+
+const Racketta: FC<{radius: number, planetRef: RefObject<Mesh | null>, side?: number}> = ({radius, planetRef, side = 1}) => {
+  const ref = useRef<Mesh>(null)
+
+  useFrame((_state, delta) => {
+    if (ref.current) {
+      // ref.current.rota
+      let time = _state.clock.elapsedTime
+      ref.current.position.set(side * Math.abs(radius * Math.cos(time)), radius * Math.sin(time), 0)
+      if (planetRef.current)
+        ref.current.lookAt(planetRef.current.position)
+    }
+  })
+
+  return (
+    <mesh ref={ref} position={[radius, 0, 0]} >
+      <boxGeometry args={[0.05, 0.2, 0.05]}/>
+      <meshBasicMaterial color={"#50FF50"}/>
+    </mesh>
+  )
+}
+
+const Ball: FC<{radius: number}> = ({radius}) => {
+  const ref = useRef<Mesh>(null)
+
+  useFrame((_state, delta) => {
+    if (ref.current) {
+      let time = _state.clock.elapsedTime * 2
+      ref.current.position.set(radius * Math.cos(time), 0, radius * Math.sin(time))
+      // TODO: test collision
+    }
+  })
+
+  return (
+    <Trail
+        width={0.5} // Width of the line
+        color={"white"} // Color of the line
+        length={1} // Length of the line
+        decay={1} // How fast the line fades away
+        local={false} // Wether to use the target's world or local positions
+        stride={0} // Min distance between previous and current point
+        interval={1} // Number of frames to wait before next calculation
+        attenuation={(width) => width} // A function to define the width in each point along it.
+      >
+    <mesh ref={ref} position={[radius, 0, 0]} >
+      <sphereGeometry args={[0.02]}/>
+      <meshBasicMaterial color={"#FFFFFF"}/>
+    </mesh>
+    </Trail>
   )
 }
 
@@ -348,5 +395,6 @@ export {
   FractolPlanet,
   SoLongPlanet,
   Cub3DPlanet,
-  MiniRTPlanet
+  MiniRTPlanet,
+  TranscendencePlanet
 }

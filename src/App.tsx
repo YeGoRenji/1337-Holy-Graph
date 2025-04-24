@@ -6,9 +6,11 @@ import HolyGraph3D from "./HolyGraph3D"
 import { Suspense } from "react"
 import ScanMaterial from "./materials/ScanMaterial"
 import DottedScanMaterial from "./materials/DottedScanMaterial"
+import FractalMaterial from "./materials/FractalMaterial"
 
 extend({ ScanMaterial })
 extend({ DottedScanMaterial })
+extend({ FractalMaterial })
 
 function App() {
 
@@ -29,8 +31,7 @@ function App() {
         </Suspense>
 
         <OrbitControls
-          minDistance={2}
-          maxDistance={69}
+          // minDistance={2}
           enablePan={false}
           makeDefault
         />

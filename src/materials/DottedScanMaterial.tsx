@@ -22,44 +22,45 @@ const DottedScanMaterial = shaderMaterial(
   // Fragment Shader
   /* glsl */ 
   `
-    uniform float uH;
-    uniform vec3 color;          // Color of the dots
-    uniform float dotSize;       // Radius of the dots (0.0 to 0.5 ideally)
-    uniform float patternScale;  // Number of dots per screen unit
+uniform float uH;
+uniform vec3 color;
+uniform float dotSize;
+uniform float patternScale;
 
-    varying vec3 vPosition;
+varying vec3 vPosition;
 
-    void main() {
-      // Cull outside the scan band
-      float height = vPosition.y;
-      if (height < uH || height > uH + 0.5) {
-        discard;
-      }
-      // if (height < uH) {
-      //   discard;
-      // }
+void main() {
+  // Cull outside scan band
+  float height = vPosition.y;
+  if (height < uH || height > uH + 0.5) {
+    discard;
+  }
 
-      // Calculate UV coordinates based on screen space
-      vec2 uv = gl_FragCoord.xy / patternScale;
+  // Convert position to spherical coordinates
+  float r = length(vPosition.xz); // radial distance in the XZ plane
+  float theta = atan(vPosition.z, vPosition.x); // angle around Y axis
+  float phi = acos(vPosition.y / length(vPosition)); // angle from Y axis
 
-      // Create a grid by getting fractional part of uv
-      vec2 grid = fract(uv);
+  // Map theta and phi into a grid
+  vec2 grid = vec2(theta, phi) * patternScale;
 
-      // Center of each cell is (0.5, 0.5), so distance from center:
-      float dist = length(grid - 0.5);
+  // Generate the repeating pattern by fracturing the grid values
+  vec2 cell = fract(grid);
 
-      // Create soft edge (anti-aliasing) with smoothstep
-      float alpha = smoothstep(dotSize, dotSize - 0.01, dist);
+  // Calculate distance to the center of each cell
+  float dist = length(cell - 0.5);
 
-      // Keep only pixels within the dot
-      if (alpha < 0.01) {
-        discard;
-        //gl_FragColor = vec4(0.05, 0.05, 0.05, alpha);
-      } else {
-        gl_FragColor = vec4(color, alpha);
-      }
+  // Create a smooth step for the dot edges
+  float alpha = smoothstep(dotSize, dotSize - 0.01, dist);
 
-    }
+  if (alpha < 0.01) {
+    discard;
+  }
+
+  // Final color with transparency based on alpha
+  gl_FragColor = vec4(color, alpha);
+}
+
   `
 )
 
