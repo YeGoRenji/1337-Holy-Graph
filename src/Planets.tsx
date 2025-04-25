@@ -1,7 +1,7 @@
 import { Outlines, Sphere, Trail, useAnimations } from "@react-three/drei"
 import { useFrame, useThree, Vector3 as Vector3Type } from "@react-three/fiber"
 import { FC, RefObject, useEffect, useRef, useState } from "react"
-import { DoubleSide, FrontSide, MathUtils, Mesh, Object3D, RepeatWrapping, SphereGeometry, Vector3 } from "three"
+import { DoubleSide, Euler, FrontSide, Material, MathUtils, Mesh, MeshBasicMaterial, Object3D, RepeatWrapping, SphereGeometry, Vector3 } from "three"
 import { useGLTF, useTexture, } from '@react-three/drei'
 
 import fractolPath from './assets/models/Fractol.glb'
@@ -314,6 +314,8 @@ const MiniRTPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, det
 const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, rotationSpeed}) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
+  const rightPaddleRef = useRef<Mesh>(null)
+  const leftPaddleRef = useRef<Mesh>(null)
 
   useFrame((_state, delta) => {
     if (meshRef.current) {
@@ -329,63 +331,166 @@ const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radi
       >
         <mesh>
           <icosahedronGeometry args={[radius, detail]} />
-          <meshMatcapMaterial color={"#505050"}/>
+          <meshMatcapMaterial color={"#503050"}/>
         </mesh>
-        <Racketta radius={0.55} planetRef={meshRef}/>
-        <Ball radius={0.55} />
-        <Racketta side={-1} radius={0.55} planetRef={meshRef}/>
+        <Racketta ref={rightPaddleRef} radius={0.55} planetRef={meshRef}/>
+        <Ball rightPaddleRef={rightPaddleRef} leftPaddleRef={leftPaddleRef} radius={0.55}/>
+        <Racketta ref={leftPaddleRef} side={-1} radius={0.55} planetRef={meshRef}/>
     </group>
   )
 }
 
-const Racketta: FC<{radius: number, planetRef: RefObject<Mesh | null>, side?: number}> = ({radius, planetRef, side = 1}) => {
-  const ref = useRef<Mesh>(null)
+const Racketta: FC<{radius: number, ref: RefObject<Mesh | null>, planetRef: RefObject<Mesh | null>, side?: number}> = ({radius, planetRef, ref, side = 1}) => {
+  const changeTime = 1;
+  // const ref = useRef<Mesh>(null)
+  const matRef = useRef<MeshBasicMaterial>(null)
+  const paddleAngleSpan = Math.PI / 8;
+  let accTime = 0;
+  let dir = 1;
 
   useFrame((_state, delta) => {
     if (ref.current) {
-      // ref.current.rota
-      let time = _state.clock.elapsedTime
-      ref.current.position.set(side * Math.abs(radius * Math.cos(time)), radius * Math.sin(time), 0)
-      if (planetRef.current)
-        ref.current.lookAt(planetRef.current.position)
+      accTime += delta;
+      if (accTime > changeTime) {
+        accTime = 0;
+        dir = Math.random() > 0.5 ? 1 : -1;
+      }
+      ref.current.rotateZ(dir * side * delta)
+      if (ref.current.rotation.z >= (Math.PI / 2 - paddleAngleSpan / 2) || ref.current.rotation.z < -(Math.PI / 2 - paddleAngleSpan / 2))
+      {
+        dir *= -1
+        ref.current.rotateZ(dir * side * delta)
+      }
+
+      // if (matRef.current)
+      // {
+      //   if (inCollisionRange(ref.current.rotation.z, Math.PI / 16))
+      //   {
+      //     matRef.current.color.set("#FF2020")
+      //   }
+      //   else
+      //     matRef.current.color.set("#50FF" + (side === 1 ? "50" : "FF"))
+      // }
+
+      // ref.current.rotate
+      // ref.current.position.set(side * Math.abs(radius * Math.cos(dir * time)), radius * Math.sin(dir * time), 0)
+      // if (planetRef.current)
+      //   ref.current.lookAt(planetRef.current.position)
     }
   })
 
   return (
-    <mesh ref={ref} position={[radius, 0, 0]} >
-      <boxGeometry args={[0.05, 0.2, 0.05]}/>
-      <meshBasicMaterial color={"#50FF50"}/>
-    </mesh>
+    <group ref={ref} >
+      <Trail
+          width={0.9} // Width of the line
+          color={"#50FF" + (side === 1 ? "50" : "FF")} // Color of the line
+          length={5} // Length of the line
+          decay={1} // How fast the line fades away
+          local={false} // Wether to use the target's world or local positions
+          stride={0} // Min distance between previous and current point
+          interval={1} // Number of frames to wait before next calculation
+          attenuation={(width) => width} // A function to define the width in each point along it.
+        >
+      <mesh position={[side * radius, 0, 0]} >
+        <boxGeometry args={[0.05, 0.2, 0.05]}/>
+        <meshBasicMaterial ref={matRef} color={"#50FF" + (side === 1 ? "50" : "FF")}/>
+      </mesh>
+      </Trail>
+    </group>
   )
 }
 
-const Ball: FC<{radius: number}> = ({radius}) => {
+function inCollisionRange(rot: number, close: number = Math.PI / 24): boolean {
+  if (Math.abs(rot - 0) <= close)
+    return true
+  if (Math.abs(rot - Math.PI) <= close)
+    return true
+  return false;
+}
+
+function fixRot(euler: number)
+{
+  if (euler < 0)
+    return 2 * Math.PI + euler;
+
+  return euler;
+}
+
+const Ball: FC<{radius: number, rightPaddleRef: RefObject<Mesh | null>, leftPaddleRef: RefObject<Mesh | null>}> = ({radius, rightPaddleRef, leftPaddleRef}) => {
   const ref = useRef<Mesh>(null)
+  const matRef = useRef<MeshBasicMaterial>(null)
+  let dir = -1;
+
+  const collide = (delta: number) =>  {
+    if (ref.current)
+    {
+      dir *= -1
+      while (inCollisionRange(ref.current.rotation.y))
+        ref.current.rotateY(dir * delta)
+    }
+  }
 
   useFrame((_state, delta) => {
     if (ref.current) {
-      let time = _state.clock.elapsedTime * 2
-      ref.current.position.set(radius * Math.cos(time), 0, radius * Math.sin(time))
-      // TODO: test collision
+      // let time = _state.clock.elapsedTime * 2
+      ref.current.rotateY(dir * delta)
+      if (matRef.current && rightPaddleRef.current && leftPaddleRef.current)
+      {
+        if (inCollisionRange(ref.current.rotation.y))
+        {
+
+          // THIS DOESN'T work !
+          let inRight = ref.current.rotation.y <= 0
+
+          if (inRight)
+          {
+            console.log("in right!")
+            if (inCollisionRange(rightPaddleRef.current.rotation.z, Math.PI / 16))
+            {
+              console.log("Collide with right!")
+              collide(delta)
+            }
+          }
+          else
+          {
+            console.log("in left!")
+            if (inCollisionRange(leftPaddleRef.current.rotation.z, Math.PI / 16))
+            {
+              console.log("Collide with left!")
+              collide(delta)
+            }
+          }
+
+          // dir *= -1
+          // ref.current.rotateY(dir * delta)
+          // matRef.current.color.set("#FF2020")
+        }
+        // else
+        //   matRef.current.color.set("#FFFFFF")
+      }
+
+      // ref.current.position.set(radius * Math.cos(time), 0, radius * Math.sin(time))
     }
   })
 
   return (
-    <Trail
-        width={0.5} // Width of the line
-        color={"white"} // Color of the line
-        length={1} // Length of the line
-        decay={1} // How fast the line fades away
-        local={false} // Wether to use the target's world or local positions
-        stride={0} // Min distance between previous and current point
-        interval={1} // Number of frames to wait before next calculation
-        attenuation={(width) => width} // A function to define the width in each point along it.
-      >
-    <mesh ref={ref} position={[radius, 0, 0]} >
-      <sphereGeometry args={[0.02]}/>
-      <meshBasicMaterial color={"#FFFFFF"}/>
-    </mesh>
-    </Trail>
+    <group ref={ref}>
+      <Trail
+          width={0.5} // Width of the line
+          color={"white"} // Color of the line
+          length={2.5} // Length of the line
+          decay={1} // How fast the line fades away
+          local={false} // Wether to use the target's world or local positions
+          stride={0} // Min distance between previous and current point
+          interval={1} // Number of frames to wait before next calculation
+          attenuation={(width) => width} // A function to define the width in each point along it.
+        >
+        <mesh position={[radius, 0, 0]} >
+          <sphereGeometry args={[0.02]}/>
+          <meshBasicMaterial ref={matRef} color={"#FFFFFF"}/>
+        </mesh>
+      </Trail>
+    </group>
   )
 }
 
