@@ -11,6 +11,8 @@ import fractolNormal from './assets/textures/MandelBrotSetNormalMap.png'
 import pacmanPath from './assets/models/PACMAN.glb'
 import pumpkinPath from './assets/models/pumpkinGeometry.glb'
 
+import pingpongPath from './assets/models/pingpong.glb'
+
 type PlanetProps = {
   meshRef: RefObject<Mesh | null>
   meshProps: {
@@ -316,6 +318,7 @@ const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radi
   const scale = new Vector3()
   const rightPaddleRef = useRef<Mesh>(null)
   const leftPaddleRef = useRef<Mesh>(null)
+  const { nodes, materials } = useGLTF(pingpongPath)
 
   useFrame((_state, delta) => {
     if (meshRef.current) {
@@ -323,15 +326,16 @@ const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radi
       meshRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
     }
   })
+  console.log(materials.PingPong)
 
   return (
     <group ref={meshRef}
       onPointerEnter={() => setHovered(true)}
       onPointerOut={() => setHovered(false)}
       >
-        <mesh>
-          <icosahedronGeometry args={[radius, detail]} />
-          <meshMatcapMaterial color={"#503050"}/>
+        <mesh geometry={nodes.Table.geometry}  rotation={[Math.PI/2, 0, 0]}>
+          {/* <icosahedronGeometry args={[radius, detail]} /> */}
+          <meshMatcapMaterial map={materials.PingPong.map}/>
         </mesh>
         <Racketta ref={rightPaddleRef} radius={0.55} planetRef={meshRef}/>
         <Ball rightPaddleRef={rightPaddleRef} leftPaddleRef={leftPaddleRef} radius={0.55}/>
@@ -341,8 +345,7 @@ const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radi
 }
 
 const Racketta: FC<{radius: number, ref: RefObject<Mesh | null>, planetRef: RefObject<Mesh | null>, side?: number}> = ({radius, planetRef, ref, side = 1}) => {
-  const changeTime = 1;
-  // const ref = useRef<Mesh>(null)
+  const changeTime = 2;
   const matRef = useRef<MeshBasicMaterial>(null)
   const paddleAngleSpan = Math.PI / 8;
   let accTime = 0;
@@ -356,7 +359,7 @@ const Racketta: FC<{radius: number, ref: RefObject<Mesh | null>, planetRef: RefO
         dir = Math.random() > 0.5 ? 1 : -1;
       }
       ref.current.rotateZ(dir * side * delta)
-      if (ref.current.rotation.z >= (Math.PI / 2 - paddleAngleSpan / 2) || ref.current.rotation.z < -(Math.PI / 2 - paddleAngleSpan / 2))
+      if (ref.current.rotation.z >= (Math.PI / 2 - paddleAngleSpan * 2) || ref.current.rotation.z < -(Math.PI / 2 - paddleAngleSpan * 2))
       {
         dir *= -1
         ref.current.rotateZ(dir * side * delta)
@@ -369,7 +372,7 @@ const Racketta: FC<{radius: number, ref: RefObject<Mesh | null>, planetRef: RefO
       //     matRef.current.color.set("#FF2020")
       //   }
       //   else
-      //     matRef.current.color.set("#50FF" + (side === 1 ? "50" : "FF"))
+      //     matRef.current.color.set("#FF8080")
       // }
 
       // ref.current.rotate
@@ -383,7 +386,7 @@ const Racketta: FC<{radius: number, ref: RefObject<Mesh | null>, planetRef: RefO
     <group ref={ref} >
       <Trail
           width={0.9} // Width of the line
-          color={"#50FF" + (side === 1 ? "50" : "FF")} // Color of the line
+          color={"#FF8080"} // Color of the line
           length={5} // Length of the line
           decay={1} // How fast the line fades away
           local={false} // Wether to use the target's world or local positions
@@ -393,7 +396,7 @@ const Racketta: FC<{radius: number, ref: RefObject<Mesh | null>, planetRef: RefO
         >
       <mesh position={[side * radius, 0, 0]} >
         <boxGeometry args={[0.05, 0.2, 0.05]}/>
-        <meshBasicMaterial ref={matRef} color={"#50FF" + (side === 1 ? "50" : "FF")}/>
+        <meshBasicMaterial ref={matRef} color={"#FF8080"}/>
       </mesh>
       </Trail>
     </group>
@@ -408,43 +411,38 @@ function inCollisionRange(rot: number, close: number = Math.PI / 24): boolean {
   return false;
 }
 
-function fixRot(euler: number)
-{
-  if (euler < 0)
-    return 2 * Math.PI + euler;
-
-  return euler;
-}
-
 const Ball: FC<{radius: number, rightPaddleRef: RefObject<Mesh | null>, leftPaddleRef: RefObject<Mesh | null>}> = ({radius, rightPaddleRef, leftPaddleRef}) => {
   const ref = useRef<Mesh>(null)
   const matRef = useRef<MeshBasicMaterial>(null)
-  let dir = -1;
+  let dir = 1;
 
   const collide = (delta: number) =>  {
     if (ref.current)
     {
       dir *= -1
+      matRef.current?.color.set("#FF5050")
       while (inCollisionRange(ref.current.rotation.y))
         ref.current.rotateY(dir * delta)
+      matRef.current?.color.set("#FFFFFF")
     }
   }
 
   useFrame((_state, delta) => {
     if (ref.current) {
-      // let time = _state.clock.elapsedTime * 2
       ref.current.rotateY(dir * delta)
+
       if (matRef.current && rightPaddleRef.current && leftPaddleRef.current)
       {
         if (inCollisionRange(ref.current.rotation.y))
         {
 
           // THIS DOESN'T work !
-          let inRight = ref.current.rotation.y <= 0
+          let inRight = Math.abs(ref.current.rotation.x) < Math.PI / 2
 
           if (inRight)
           {
             console.log("in right!")
+            // matRef.current.color.set("#FF0000")
             if (inCollisionRange(rightPaddleRef.current.rotation.z, Math.PI / 16))
             {
               console.log("Collide with right!")
@@ -454,6 +452,7 @@ const Ball: FC<{radius: number, rightPaddleRef: RefObject<Mesh | null>, leftPadd
           else
           {
             console.log("in left!")
+            // matRef.current.color.set("#00FF00")
             if (inCollisionRange(leftPaddleRef.current.rotation.z, Math.PI / 16))
             {
               console.log("Collide with left!")
