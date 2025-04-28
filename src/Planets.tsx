@@ -1,7 +1,7 @@
 import { Outlines, Sphere, Trail, useAnimations } from "@react-three/drei"
 import { useFrame, useThree, Vector3 as Vector3Type } from "@react-three/fiber"
 import { FC, RefObject, useEffect, useRef, useState } from "react"
-import { DoubleSide, Euler, FrontSide, Material, MathUtils, Mesh, MeshBasicMaterial, Object3D, RepeatWrapping, SphereGeometry, Vector3 } from "three"
+import { BufferGeometry, DoubleSide, Euler, FrontSide, Material, MathUtils, Mesh, MeshBasicMaterial, Object3D, RepeatWrapping, SphereGeometry, Vector3 } from "three"
 import { useGLTF, useTexture, } from '@react-three/drei'
 
 import fractolPath from './assets/models/Fractol.glb'
@@ -195,7 +195,7 @@ const Cub3DPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, deta
       <Pumpkin radius={radius}/>
       <mesh>
         <sphereGeometry args={[radius, detail * 16, detail * 8]} />
-        <meshMatcapMaterial color={"#303030"}/>
+        <meshStandardMaterial color={"#303030"}/>
       </mesh>
     </group>
   )
@@ -326,7 +326,6 @@ const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radi
       meshRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
     }
   })
-  console.log(materials.PingPong)
 
   return (
     <group ref={meshRef}
@@ -335,34 +334,37 @@ const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radi
       >
         <mesh geometry={nodes.Table.geometry}  rotation={[Math.PI/2, 0, 0]}>
           {/* <icosahedronGeometry args={[radius, detail]} /> */}
-          <meshMatcapMaterial map={materials.PingPong.map}/>
+          <meshStandardMaterial map={materials.PingPong.map}/>
         </mesh>
-        <Racketta ref={rightPaddleRef} radius={0.55} planetRef={meshRef}/>
+        <Racketta geometry={nodes.RightRaketta.geometry} ref={rightPaddleRef} radius={0.56} planetRef={meshRef}/>
         <Ball rightPaddleRef={rightPaddleRef} leftPaddleRef={leftPaddleRef} radius={0.55}/>
-        <Racketta ref={leftPaddleRef} side={-1} radius={0.55} planetRef={meshRef}/>
+        <Racketta geometry={nodes.LeftRaketta.geometry} ref={leftPaddleRef} side={-1} radius={0.56} planetRef={meshRef}/>
     </group>
   )
 }
 
-const Racketta: FC<{radius: number, ref: RefObject<Mesh | null>, planetRef: RefObject<Mesh | null>, side?: number}> = ({radius, planetRef, ref, side = 1}) => {
+const Racketta: FC<{geometry: BufferGeometry, radius: number, ref: RefObject<Mesh | null>, planetRef: RefObject<Mesh | null>, side?: number}> = ({geometry, radius, planetRef, ref, side = 1}) => {
   const changeTime = 2;
   const matRef = useRef<MeshBasicMaterial>(null)
   const paddleAngleSpan = Math.PI / 8;
   let accTime = 0;
   let dir = 1;
+  const refLol = useRef<Object3D>(null);
 
   useFrame((_state, delta) => {
-    if (ref.current) {
+    if (ref.current && planetRef.current) {
       accTime += delta;
       if (accTime > changeTime) {
         accTime = 0;
         dir = Math.random() > 0.5 ? 1 : -1;
       }
       ref.current.rotateZ(dir * side * delta)
+      // ref.current.rotateOnWorldAxis(planetRef.current.position, dir * side * delta)
       if (ref.current.rotation.z >= (Math.PI / 2 - paddleAngleSpan * 2) || ref.current.rotation.z < -(Math.PI / 2 - paddleAngleSpan * 2))
       {
         dir *= -1
         ref.current.rotateZ(dir * side * delta)
+        // ref.current.rotateOnWorldAxis(planetRef.current.position, dir * side * delta)
       }
 
       // if (matRef.current)
@@ -382,21 +384,22 @@ const Racketta: FC<{radius: number, ref: RefObject<Mesh | null>, planetRef: RefO
     }
   })
 
+
   return (
-    <group ref={ref} >
+    <group ref={ref}>
       <Trail
           width={0.9} // Width of the line
-          color={"#FF8080"} // Color of the line
-          length={5} // Length of the line
+          color={"#FFFFFF"} // Color of the line
+          length={7.5} // Length of the line
           decay={1} // How fast the line fades away
           local={false} // Wether to use the target's world or local positions
           stride={0} // Min distance between previous and current point
           interval={1} // Number of frames to wait before next calculation
           attenuation={(width) => width} // A function to define the width in each point along it.
         >
-      <mesh position={[side * radius, 0, 0]} >
-        <boxGeometry args={[0.05, 0.2, 0.05]}/>
-        <meshBasicMaterial ref={matRef} color={"#FF8080"}/>
+      <mesh  scale={0.8} position={[side * radius, 0, 0]} rotation={[Math.PI/2, 0, 0]} geometry={geometry} >
+        {/* <boxGeometry args={[0.05, 0.2, 0.05]}/> */}
+        <meshStandardMaterial ref={matRef} color={"#0166c0"}/>
       </mesh>
       </Trail>
     </group>
@@ -485,8 +488,8 @@ const Ball: FC<{radius: number, rightPaddleRef: RefObject<Mesh | null>, leftPadd
           attenuation={(width) => width} // A function to define the width in each point along it.
         >
         <mesh position={[radius, 0, 0]} >
-          <sphereGeometry args={[0.02]}/>
-          <meshBasicMaterial ref={matRef} color={"#FFFFFF"}/>
+          <sphereGeometry args={[0.03]}/>
+          <meshStandardMaterial ref={matRef} color={"#FFFFFF"}/>
         </mesh>
       </Trail>
     </group>

@@ -58,8 +58,7 @@ function HolyGraph3D({}: Props) {
       radius={0} detail={0} rotationSpeed={2}/>
       
 
-      <FdfPlanet meshRef={fdfRef}
-        onClick={() => {}}  meshProps={{position: [0, 0, 0]}} radius={0.5} detail={2} rotationSpeed={2}/>
+      <FdfPlanet meshRef={fdfRef} onClick={() => {}}  meshProps={{position: [0, 0, 0]}} radius={0.5} detail={2} rotationSpeed={2}/>
 
       <FractolPlanet meshRef={fractolRef} meshProps={{ position: 0 }}
         onClick={() => {}} radius={0} detail={0} rotationSpeed={2}
@@ -89,6 +88,7 @@ function HolyGraph3D({}: Props) {
       <Orbit group={[]} radius={2} color={"white"}/>
       <Orbit group={[fdfRef, fractolRef, soLongRef]} radius={4} color={"white"}/>
       <Orbit group={[cub3DRef, miniRTRef]} radius={10} color={"white"} rotPerSec={0.05}/>
+      <Orbit group={[]} radius={15} color={"white"} rotPerSec={0.025}/>
 
       {/* <CameraControls
         ref={cameraControlsRef}
