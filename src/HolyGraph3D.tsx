@@ -88,7 +88,7 @@ function HolyGraph3D({}: Props) {
       <Orbit group={[]} radius={2} color={"white"}/>
       <Orbit group={[fdfRef, fractolRef, soLongRef]} radius={4} color={"white"}/>
       <Orbit group={[cub3DRef, miniRTRef]} radius={10} color={"white"} rotPerSec={0.05}/>
-      <Orbit group={[]} radius={15} color={"white"} rotPerSec={0.025}/>
+      <Orbit group={[transRef]} radius={15} color={"white"} rotPerSec={0.025}/>
 
       {/* <CameraControls
         ref={cameraControlsRef}
