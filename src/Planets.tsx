@@ -1,4 +1,4 @@
-import { Outlines, Sphere, Trail, useAnimations } from "@react-three/drei"
+import { Billboard, Outlines, Sphere, Text, Trail, useAnimations } from "@react-three/drei"
 import { useFrame, useThree, Vector3 as Vector3Type } from "@react-three/fiber"
 import { FC, RefObject, useEffect, useRef, useState } from "react"
 import { BufferGeometry, DoubleSide, Euler, FrontSide, Group, Material, MathUtils, Mesh, MeshBasicMaterial, Object3D, RepeatWrapping, SphereGeometry, Vector3 } from "three"
@@ -20,68 +20,119 @@ type PlanetProps = {
   meshProps: {
     position: Vector3Type,
   }
+  hoverText: string
   onClick: (mesh: Mesh) => void
   radius: number
   detail: number
   rotationSpeed: number
 }
 
-const FdfPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, rotationSpeed }) => {
+const FdfPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, hoverText, rotationSpeed }) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
 
+  const planetRef = useRef<Object3D>(null);
+  const [text, setText] = useState<string>("");
+  let accTime = useRef(0);
+  const refreshRate = 0.2;
+
   useFrame((_state, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotateZ(delta * rotationSpeed)
-      meshRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+    if (meshRef.current && planetRef.current) {
+      planetRef.current.rotateZ(delta * rotationSpeed)
+      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+      accTime.current += delta;
+      if (accTime.current >= refreshRate)
+      {
+        accTime.current = 0;
+        if (hovered)
+        {
+          if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
+        }
+        else
+        {
+          if (text.length != 0) setText((old) => old.slice(0, old.length - 1))
+        }
+      }
     }
   })
 
   return (
-    <group ref={meshRef} 
-      onPointerEnter={() => setHovered(true)}
-      onPointerOut={() => setHovered(false)}
-      onClick={() => onClick(meshRef.current!)}
-      >
-      <Sphere args={[radius * 0.8]}>
-        <meshBasicMaterial color="black"/>
-      </Sphere>
-      <mesh
-        {...meshProps}
-      >
-        {/* <sphereGeometry args={[radius, 16 * detail, 8 * detail]}/> */}
-        <icosahedronGeometry args={[radius, detail]} />
-        {/* <Wireframe stroke="#FFFFFF"/> */}
-        <meshBasicMaterial wireframe color={hovered ? "#FFDDAA" : "#FFFFFF"} />
-      </mesh>
-
+    <group ref={meshRef}>
+      <Billboard>
+        <Text font="/10Pixel-Bold.otf" anchorX={"left"} position={[0.5, 0.8, 0]} scale={0.4}>
+          {text}
+        </Text>
+      </Billboard>
+      <group ref={planetRef} 
+        onPointerEnter={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
+        onClick={() => onClick(meshRef.current!)}
+        >
+        <Sphere args={[radius * 0.8]}>
+          <meshBasicMaterial color="black"/>
+        </Sphere>
+        <mesh
+          {...meshProps}
+        >
+          {/* <sphereGeometry args={[radius, 16 * detail, 8 * detail]}/> */}
+          <icosahedronGeometry args={[radius, detail]} />
+          {/* <Wireframe stroke="#FFFFFF"/> */}
+          <meshBasicMaterial wireframe color={hovered ? "#FFDDAA" : "#FFFFFF"} />
+        </mesh>
+      </group>
     </group>
   )
 }
 
-const GrayPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, rotationSpeed}) => {
+const GrayPlanet: FC<PlanetProps> = ({meshRef, hoverText, onClick, radius, detail, rotationSpeed}) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
+  const planetRef = useRef<Object3D>(null);
+  const [text, setText] = useState<string>("");
+  let accTime = useRef(0);
+  const refreshRate = 0.2;
 
   useFrame((_state, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotateZ(delta * rotationSpeed)
-      meshRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+    if (meshRef.current && planetRef.current) {
+      planetRef.current.rotateZ(delta * rotationSpeed)
+      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+      accTime.current += delta;
+      if (accTime.current >= refreshRate)
+      {
+        accTime.current = 0;
+        if (hovered)
+        {
+          if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
+        }
+        else
+        {
+          if (text.length != 0) setText((old) => old.slice(0, old.length - 1))
+        }
+      }
     }
   })
 
   return (
-    <mesh ref={meshRef}
-      onPointerEnter={() => setHovered(true)}
-      onPointerOut={() => setHovered(false)}
+    <group ref={meshRef}
       >
-        <icosahedronGeometry args={[radius, detail]} />
-        <meshMatcapMaterial flatShading color={"#696969"}/>
-    </mesh>
+        <Billboard>
+          <Text font="/10Pixel-Bold.otf" anchorX={"left"} position={[0.5, 0.8, 0]} scale={0.4}>
+            {text}
+          </Text>
+        </Billboard>
+        <mesh
+          ref={planetRef}
+          onPointerEnter={() => setHovered(true)}
+          onPointerOut={() => setHovered(false)}
+          >
+          <icosahedronGeometry args={[radius, detail]} />
+          <meshStandardMaterial flatShading color={"#424242"}/>
+        </mesh>
+    </group>
   )
 }
 
-const FractolPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, rotationSpeed}) => {
+const FractolPlanet: FC<PlanetProps> = ({meshRef, onClick, hoverText, rotationSpeed}) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
   const shaderRef = useRef<any>(null)
@@ -95,81 +146,132 @@ const FractolPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, de
     textures.forEach((texture) => texture.wrapS = RepeatWrapping)
   })
 
+  const [text, setText] = useState<string>("");
+  let accTime = useRef(0);
+  const refreshRate = 0.2;
+  const planetRef = useRef<Object3D>(null);
+
   useFrame((_state, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotateZ(delta * rotationSpeed)
-      meshRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+    if (planetRef.current) {
+      planetRef.current.rotateZ(delta * rotationSpeed)
+      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
     }
     if (shaderRef.current)
     {
       shaderRef.current.time = _state.clock.elapsedTime;
     }
-  })
-
-  return (
-    <group 
-      ref={meshRef} dispose={null}
-      onPointerEnter={() => setHovered(true)}
-      onPointerOut={() => setHovered(false)}
-      >
-      <mesh geometry={nodes.Fractol.geometry}>
-        <meshStandardMaterial color={"#FF9000"} map={colorMap} normalScale={2} displacementMap={displacement} displacementScale={0.05}  normalMap={normalMap}/>
-        {/* <fractalMaterial ref={shaderRef}/> */}
-      </mesh>
-    </group>
-  )
-}
-
-const SoLongPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, rotationSpeed}) => {
-  const { nodes, materials, animations } = useGLTF(pacmanPath)
-  const { actions } = useAnimations(animations, meshRef)
-  const [hovered, setHovered] = useState(false);
-  const scale = new Vector3()
-
-  useEffect(() => {
-    actions["PACMAN EAT"]?.play()
-
-  })
-
-  useFrame((_state, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotateY(delta * rotationSpeed)
-      meshRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+    accTime.current += delta;
+    if (accTime.current >= refreshRate)
+    {
+      accTime.current = 0;
+      if (hovered)
+      {
+        if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
+      }
+      else
+      {
+        if (text.length != 0) setText((old) => old.slice(0, old.length - 1))
+      }
     }
   })
 
   return (
     <group 
-      onPointerEnter={() => setHovered(true)}
-      onPointerOut={() => setHovered(false)}
-      onClick={() => onClick(meshRef.current!)}
-      rotation={[Math.PI / 2, 0, 0]} ref={meshRef} dispose={null}>
-      <group name="Scene">
-        <group name="Pacman">
-          <skinnedMesh
-            name="Eyes"
-            geometry={nodes.Eyes.geometry}
-            material={materials.pacman}
-            skeleton={nodes.Eyes.skeleton}
-          />
-          <skinnedMesh
-            name="Pacman_Mesh"
-            geometry={nodes.Pacman_Mesh.geometry}
-            material={materials.pacman}
-            skeleton={nodes.Pacman_Mesh.skeleton}
-          />
-          <primitive object={nodes.TOP1} />
-          <primitive object={nodes.BOTTOM_1} />
-          <primitive object={nodes.TOP2} />
-          <primitive object={nodes.TOP3} />
-          <primitive object={nodes.TOP_4} />
-          <primitive object={nodes.TOP_5} />
-          <primitive object={nodes.BOTTOM_2} />
-          <primitive object={nodes.BOTTOM_3} />
-          <primitive object={nodes.BOTTOM_4} />
-          <primitive object={nodes.BOTTOM_5} />
-          <primitive object={nodes.eyes} />
-          <primitive object={nodes.neutral_bone} />
+      ref={meshRef}
+      >
+      <Billboard>
+        <Text font="/10Pixel-Bold.otf" anchorX={"left"} position={[0.5, 0.8, 0]} scale={0.4}>
+          {text}
+        </Text>
+      </Billboard>
+      <mesh
+        ref={planetRef}
+        onPointerEnter={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
+        geometry={nodes.Fractol.geometry}>
+
+        <meshStandardMaterial color={"#FF9000"} map={colorMap} normalScale={2} displacementMap={displacement} displacementScale={0.05}  normalMap={normalMap}/>
+        {/* <fractalMaterial ref={shaderRef}/> */}
+
+      </mesh>
+    </group>
+  )
+}
+
+const SoLongPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, hoverText, rotationSpeed}) => {
+  const { nodes, materials, animations } = useGLTF(pacmanPath)
+  const { actions } = useAnimations(animations, meshRef)
+  const [hovered, setHovered] = useState(false);
+  const scale = new Vector3()
+
+  const planetRef = useRef<Object3D>(null);
+  const [text, setText] = useState<string>("");
+  let accTime = useRef(0);
+  const refreshRate = 0.2;
+
+  useEffect(() => {
+    actions["PACMAN EAT"]?.play()
+  })
+
+  useFrame((_state, delta) => {
+    if (meshRef.current && planetRef.current) {
+      planetRef.current.rotateY(delta * rotationSpeed)
+      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+      accTime.current += delta;
+      if (accTime.current >= refreshRate)
+      {
+        accTime.current = 0;
+        if (hovered)
+        {
+          if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
+        }
+        else
+        {
+          if (text.length != 0) setText((old) => old.slice(0, old.length - 1))
+        }
+      }
+    }
+  })
+
+  return (
+    <group ref={meshRef}>
+      <Billboard>
+        <Text font="/10Pixel-Bold.otf" anchorX={"left"} position={[0.5, 0.8, 0]} scale={0.4}>
+          {text}
+        </Text>
+      </Billboard>
+      <group
+        onPointerEnter={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
+        onClick={() => onClick(meshRef.current!)}
+        rotation={[Math.PI / 2, 0, 0]} ref={planetRef}>
+        <group name="Scene">
+          <group name="Pacman">
+            <skinnedMesh
+              name="Eyes"
+              geometry={nodes.Eyes.geometry}
+              material={materials.pacman}
+              skeleton={nodes.Eyes.skeleton}
+            />
+            <skinnedMesh
+              name="Pacman_Mesh"
+              geometry={nodes.Pacman_Mesh.geometry}
+              material={materials.pacman}
+              skeleton={nodes.Pacman_Mesh.skeleton}
+            />
+            <primitive object={nodes.TOP1} />
+            <primitive object={nodes.BOTTOM_1} />
+            <primitive object={nodes.TOP2} />
+            <primitive object={nodes.TOP3} />
+            <primitive object={nodes.TOP_4} />
+            <primitive object={nodes.TOP_5} />
+            <primitive object={nodes.BOTTOM_2} />
+            <primitive object={nodes.BOTTOM_3} />
+            <primitive object={nodes.BOTTOM_4} />
+            <primitive object={nodes.BOTTOM_5} />
+            <primitive object={nodes.eyes} />
+            <primitive object={nodes.neutral_bone} />
+          </group>
         </group>
       </group>
     </group>
@@ -178,27 +280,52 @@ const SoLongPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, det
 
 
 
-const Cub3DPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, rotationSpeed}) => {
+const Cub3DPlanet: FC<PlanetProps> = ({meshRef, hoverText, onClick, radius, detail, rotationSpeed}) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
 
+  const planetRef = useRef<Object3D>(null);
+  const [text, setText] = useState<string>("");
+  let accTime = useRef(0);
+  const refreshRate = 0.2;
+
   useFrame((_state, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotateZ(delta * rotationSpeed)
-      meshRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+    if (meshRef.current && planetRef.current) {
+      planetRef.current.rotateZ(delta * rotationSpeed)
+      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+      accTime.current += delta;
+      if (accTime.current >= refreshRate)
+      {
+        accTime.current = 0;
+        if (hovered)
+        {
+          if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
+        }
+        else
+        {
+          if (text.length != 0) setText((old) => old.slice(0, old.length - 1))
+        }
+      }
     }
   })
 
   return (
-    <group ref={meshRef} 
-      onPointerEnter={() => setHovered(true)}
-      onPointerOut={() => setHovered(false)}
-      >
-      <Pumpkin radius={radius}/>
-      <mesh>
-        <sphereGeometry args={[radius, detail * 16, detail * 8]} />
-        <meshStandardMaterial color={"#303030"}/>
-      </mesh>
+    <group ref={meshRef}>
+      <Billboard>
+        <Text font="/10Pixel-Bold.otf" anchorX={"left"} position={[0.5, 0.8, 0]} scale={0.4}>
+          {text}
+        </Text>
+      </Billboard>
+      <group ref={planetRef} 
+        onPointerEnter={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
+        >
+        <Pumpkin radius={radius}/>
+        <mesh>
+          <sphereGeometry args={[radius, detail * 16, detail * 8]} />
+          <meshStandardMaterial color={"#303030"}/>
+        </mesh>
+      </group>
     </group>
   )
 }
@@ -249,7 +376,7 @@ const circleSizeFunc = (x: number) => {
   return Math.sqrt(1 - 4 * x * x)
 }
 
-const MiniRTPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, rotationSpeed}) => {
+const MiniRTPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, hoverText, rotationSpeed}) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
   const shaderRef = useRef<any>(null)
@@ -258,15 +385,29 @@ const MiniRTPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, det
   const shapes_len = 4;
   const scannerRef = useRef<Object3D>(null)
 
+  const planetRef = useRef<Object3D>(null);
+  const [text, setText] = useState<string>("");
+  let accTime = useRef(0);
+  const refreshRate = 0.2;
+
   useFrame((_state, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotateZ(delta * rotationSpeed)
-      // meshRef.current.rotateY(delta * 0.5)
-      meshRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+    if (meshRef.current && planetRef.current) {
+      planetRef.current.rotateZ(delta * rotationSpeed)
+      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+      accTime.current += delta;
+      if (accTime.current >= refreshRate)
+      {
+        accTime.current = 0;
+        if (hovered)
+        {
+          if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
+        }
+        else
+        {
+          if (text.length != 0) setText((old) => old.slice(0, old.length - 1))
+        }
+      }
     }
-    // if (ref.current) {
-    //   ref.current.rotateZ(delta * 0.5)
-    // }
 
     if (shaderRef.current)
     {
@@ -288,34 +429,42 @@ const MiniRTPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, det
   })
   const { camera } = useThree();
   return (
-    <group ref={meshRef}
-      onPointerEnter={() => setHovered(true)}
-      onPointerOut={() => setHovered(false)}
-      >
-      <mesh>
-          <sphereGeometry  args={[radius]}/>
-          <meshMatcapMaterial transparent opacity={0.2} color={"#FF5050"}/>
-          {/* <MeshTransmissionMaterial transparent/> */}
-          <Outlines transparent thickness={4} color={"#FF5050"}/>
-      </mesh>
-      <group ref={ref}>
+    <group ref={meshRef}>
+      <Billboard>
+        <Text font="/10Pixel-Bold.otf" anchorX={"left"} position={[0.5, 0.8, 0]} scale={0.4}>
+          {text}
+        </Text>
+      </Billboard>
+      <group ref={planetRef}
+            onPointerEnter={() => setHovered(true)}
+            onPointerOut={() => setHovered(false)}
+            >
         <mesh>
-          {currentShape === 0 && <coneGeometry args={[radius / 2, radius * 0.9]}/>}
-          {currentShape === 1 && <sphereGeometry args={[radius * 0.7]}/>}
-          {currentShape === 2 && <cylinderGeometry args={[radius / 2, radius / 2, 0.5]}/>}
-          {currentShape === 3 && <boxGeometry args={[radius, radius, radius]}/>}
-          <dottedScanMaterial side={DoubleSide} color={[1, 0.3, 0.3]} cameraPosition={camera.position} ref={shaderRef}/>
+            <sphereGeometry  args={[radius]}/>
+            <meshMatcapMaterial transparent opacity={0.2} color={"#FF5050"}/>
+            {/* <MeshTransmissionMaterial transparent/> */}
+            <Outlines transparent thickness={4} color={"#FF5050"}/>
         </mesh>
-        <mesh renderOrder={-1} rotation={[Math.PI/2, 0, 0]} ref={scannerRef}>
-          <circleGeometry args={[radius]}/>
-          <meshBasicMaterial side={DoubleSide} transparent opacity={0.2}  color={"#FFFFFF"}/>
-        </mesh>
+        <group ref={ref}>
+          <mesh>
+            {currentShape === 0 && <coneGeometry args={[radius / 2, radius * 0.9]}/>}
+            {currentShape === 1 && <sphereGeometry args={[radius * 0.7]}/>}
+            {currentShape === 2 && <cylinderGeometry args={[radius / 2, radius / 2, 0.5]}/>}
+            {currentShape === 3 && <boxGeometry args={[radius, radius, radius]}/>}
+            <dottedScanMaterial side={DoubleSide} color={[1, 0.3, 0.3]} cameraPosition={camera.position} ref={shaderRef}/>
+          </mesh>
+          <mesh renderOrder={-1} rotation={[Math.PI/2, 0, 0]} ref={scannerRef}>
+            <circleGeometry args={[radius]}/>
+            <meshBasicMaterial side={DoubleSide} transparent opacity={0.2}  color={"#FFFFFF"}/>
+          </mesh>
+        </group>
       </group>
     </group>
+    
   )
 }
 
-const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, rotationSpeed}) => {
+const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, hoverText, rotationSpeed}) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
   const rightPaddleRef = useRef<Mesh>(null)
@@ -323,27 +472,52 @@ const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radi
   const { nodes, materials } = useGLTF(pingpongPath)
   const coreRef = useRef<Mesh>(null)
 
+  const planetRef = useRef<Object3D>(null);
+  const [text, setText] = useState<string>("");
+  let accTime = useRef(0);
+  const refreshRate = 0.2;
+
   useFrame((_state, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotateZ(delta * rotationSpeed)
+    if (meshRef.current && planetRef.current) {
+      planetRef.current.rotateZ(delta * rotationSpeed)
+      accTime.current += delta;
+      if (accTime.current >= refreshRate)
+      {
+        accTime.current = 0;
+        if (hovered)
+        {
+          if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
+        }
+        else
+        {
+          if (text.length != 0) setText((old) => old.slice(0, old.length - 1))
+        }
+      }
     }
-    if (coreRef.current) {
-      coreRef.current.scale.lerp(scale.setScalar(hovered ? 1.4 : 1), 10 * delta)
-    }
+    // if (coreRef.current) {
+    //   coreRef.current.scale.lerp(scale.setScalar(hovered ? 1.4 : 1), 10 * delta)
+    // }
   })
 
   return (
-    <group ref={meshRef}
-      onPointerEnter={() => setHovered(true)}
-      onPointerOut={() => setHovered(false)}
-      >
-        <mesh ref={coreRef} geometry={nodes.Table.geometry}  rotation={[Math.PI/2, 0, 0]}>
-          {/* <icosahedronGeometry args={[radius, detail]} /> */}
-          <meshStandardMaterial map={materials.PingPong.map}/>
-        </mesh>
-        <Racketta geometry={nodes.RightRaketta.geometry} ref={rightPaddleRef} radius={0.56} planetRef={meshRef}/>
-        <Ball rightPaddleRef={rightPaddleRef} leftPaddleRef={leftPaddleRef} radius={0.55}/>
-        <Racketta geometry={nodes.LeftRaketta.geometry} ref={leftPaddleRef} side={-1} radius={0.56} planetRef={meshRef}/>
+    <group ref={meshRef}>
+      <Billboard>
+        <Text font="/10Pixel-Bold.otf" anchorX={"left"} position={[0.5, 0.8, 0]} scale={0.4}>
+          {text}
+        </Text>
+      </Billboard>
+      <group ref={planetRef}
+        onPointerEnter={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
+        >
+          <mesh ref={coreRef} geometry={nodes.Table.geometry}  rotation={[Math.PI/2, 0, 0]}>
+            {/* <icosahedronGeometry args={[radius, detail]} /> */}
+            <meshStandardMaterial map={materials.PingPong.map}/>
+          </mesh>
+          <Racketta geometry={nodes.RightRaketta.geometry} ref={rightPaddleRef} radius={0.56} planetRef={meshRef}/>
+          <Ball rightPaddleRef={rightPaddleRef} leftPaddleRef={leftPaddleRef} radius={0.55}/>
+          <Racketta geometry={nodes.LeftRaketta.geometry} ref={leftPaddleRef} side={-1} radius={0.56} planetRef={meshRef}/>
+      </group>
     </group>
   )
 }

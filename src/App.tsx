@@ -7,6 +7,8 @@ import { Suspense } from "react"
 import ScanMaterial from "./materials/ScanMaterial"
 import DottedScanMaterial from "./materials/DottedScanMaterial"
 import FractalMaterial from "./materials/FractalMaterial"
+import { ChromaticAberration, DotScreen, EffectComposer, Scanline, Vignette } from "@react-three/postprocessing"
+import { BlendFunction } from 'postprocessing'
 
 extend({ ScanMaterial })
 extend({ DottedScanMaterial })
@@ -26,7 +28,13 @@ function App() {
         <Suspense fallback={null}>
           <HolyGraph3D/>
         </Suspense>
-
+        <EffectComposer>
+          <ChromaticAberration
+            blendFunction={BlendFunction.NORMAL} // blend mode
+            offset={[0.001, 0]} // color offset
+          />
+        </EffectComposer>
+        
         <OrbitControls
           // minDistance={2}
           enablePan={false}

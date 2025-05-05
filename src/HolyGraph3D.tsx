@@ -45,33 +45,37 @@ function HolyGraph3D({}: Props) {
 
   return (
     <>
-      {/* <GrayPlanet
+      <GrayPlanet
+        hoverText="libft"
         meshRef={libftRef}
         meshProps={{ position: 0 }}
-        onClick={() => {}} radius={0.5} detail={1} rotationSpeed={2}
-      /> */}
+        onClick={() => {}} radius={0.5} detail={3} rotationSpeed={2}
+      />
 
       {/** Circle 2 */}
       <SoLongPlanet meshRef={soLongRef} meshProps={{
         position: 0
       }} onClick={() => {} }
+      hoverText="so_long"
       radius={0} detail={0} rotationSpeed={2}/>
       
 
-      <FdfPlanet meshRef={fdfRef} onClick={() => {}}  meshProps={{position: [0, 0, 0]}} radius={0.5} detail={2} rotationSpeed={2}/>
+      <FdfPlanet hoverText="FdF" meshRef={fdfRef} onClick={() => {}}  meshProps={{position: [0, 0, 0]}} radius={0.5} detail={2} rotationSpeed={2}/>
 
-      <FractolPlanet meshRef={fractolRef} meshProps={{ position: 0 }}
+      <FractolPlanet hoverText="fract-ol" meshRef={fractolRef} meshProps={{ position: 0 }}
         onClick={() => {}} radius={0} detail={0} rotationSpeed={2}
       />
 
       {/** Circle 4 */}
       <Cub3DPlanet
+        hoverText="cub3D"
         meshRef={cub3DRef}
         meshProps={{ position: 0 }}
         onClick={() => {}} radius={0.5} detail={1} rotationSpeed={0}
       />
 
       <MiniRTPlanet
+        hoverText="miniRT"
         meshRef={miniRTRef}
         meshProps={{ position: 0 }}
         onClick={() => {}} radius={0.5} detail={1} rotationSpeed={0}
@@ -79,6 +83,7 @@ function HolyGraph3D({}: Props) {
 
       {/** Circle 6 */}
       <TranscendencePlanet
+        hoverText="ft_transcendence"
         meshRef={transRef}
         meshProps={{ position: 0 }}
         onClick={() => {}} radius={0.5} detail={4} rotationSpeed={0}
@@ -99,6 +104,7 @@ function HolyGraph3D({}: Props) {
       /> */}
       {/* <Orbit radius={1} color={"white"}/> */}
       {/* <Ring args={[0.89, 0.9]}/> */}
+      
     </>
   )
 }
