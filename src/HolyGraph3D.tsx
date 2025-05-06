@@ -3,6 +3,7 @@ import { Cub3DPlanet, FdfPlanet, FractolPlanet, GrayPlanet, MiniRTPlanet, SoLong
 import { Vector3, BackSide, Mesh, MathUtils } from "three";
 import { RefObject, Suspense, useRef } from "react";
 import { Bounds, CameraControls, Circle, Outlines, Ring, Sphere, useBounds } from "@react-three/drei";
+import { useControls } from "leva";
 
 type Props = {}
 
@@ -42,10 +43,14 @@ function HolyGraph3D({}: Props) {
   const transRef = useRef<Mesh>(null)
   const cameraControlsRef = useRef<CameraControls>(null);
 
+  const leva = useControls({
+    showTextAlways: {value: false, label: 'Always Show Text' }
+  });
 
   return (
     <>
       <GrayPlanet
+        {...leva}
         hoverText="libft"
         meshRef={libftRef}
         meshProps={{ position: 0 }}
@@ -53,21 +58,22 @@ function HolyGraph3D({}: Props) {
       />
 
       {/** Circle 2 */}
-      <SoLongPlanet meshRef={soLongRef} meshProps={{
+      <SoLongPlanet {...leva} meshRef={soLongRef} meshProps={{
         position: 0
       }} onClick={() => {} }
       hoverText="so_long"
       radius={0} detail={0} rotationSpeed={2}/>
       
 
-      <FdfPlanet hoverText="FdF" meshRef={fdfRef} onClick={() => {}}  meshProps={{position: [0, 0, 0]}} radius={0.5} detail={2} rotationSpeed={2}/>
+      <FdfPlanet hoverText="FdF" {...leva} meshRef={fdfRef} onClick={() => {}}  meshProps={{position: [0, 0, 0]}} radius={0.5} detail={2} rotationSpeed={2}/>
 
-      <FractolPlanet hoverText="fract-ol" meshRef={fractolRef} meshProps={{ position: 0 }}
+      <FractolPlanet {...leva} hoverText="fract-ol" meshRef={fractolRef} meshProps={{ position: 0 }}
         onClick={() => {}} radius={0} detail={0} rotationSpeed={2}
       />
 
       {/** Circle 4 */}
       <Cub3DPlanet
+        {...leva}
         hoverText="cub3D"
         meshRef={cub3DRef}
         meshProps={{ position: 0 }}
@@ -75,6 +81,7 @@ function HolyGraph3D({}: Props) {
       />
 
       <MiniRTPlanet
+        {...leva}
         hoverText="miniRT"
         meshRef={miniRTRef}
         meshProps={{ position: 0 }}
@@ -83,6 +90,7 @@ function HolyGraph3D({}: Props) {
 
       {/** Circle 6 */}
       <TranscendencePlanet
+        {...leva}
         hoverText="ft_transcendence"
         meshRef={transRef}
         meshProps={{ position: 0 }}

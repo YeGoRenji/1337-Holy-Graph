@@ -12,7 +12,6 @@ import pacmanPath from './assets/models/PACMAN.glb'
 import pumpkinPath from './assets/models/pumpkinGeometry.glb'
 
 import pingpongPath from './assets/models/pingpong.glb'
-import { MyTrail } from "./components/myTrail"
 import { RotationAwareTrail } from "./components/RotationAwareTrail"
 
 type PlanetProps = {
@@ -25,26 +24,28 @@ type PlanetProps = {
   radius: number
   detail: number
   rotationSpeed: number
+  showTextAlways?: boolean
 }
 
-const FdfPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail, hoverText, rotationSpeed }) => {
+const refreshRate = 0.1;
+
+const FdfPlanet: FC<PlanetProps> = ({meshRef, showTextAlways = false, meshProps, onClick, radius, detail, hoverText, rotationSpeed }) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
 
   const planetRef = useRef<Object3D>(null);
   const [text, setText] = useState<string>("");
   let accTime = useRef(0);
-  const refreshRate = 0.2;
 
   useFrame((_state, delta) => {
     if (meshRef.current && planetRef.current) {
       planetRef.current.rotateZ(delta * rotationSpeed)
-      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta).clampScalar(1, 1.2)
       accTime.current += delta;
       if (accTime.current >= refreshRate)
       {
         accTime.current = 0;
-        if (hovered)
+        if (hovered || showTextAlways)
         {
           if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
         }
@@ -84,23 +85,22 @@ const FdfPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, detail
   )
 }
 
-const GrayPlanet: FC<PlanetProps> = ({meshRef, hoverText, onClick, radius, detail, rotationSpeed}) => {
+const GrayPlanet: FC<PlanetProps> = ({meshRef, showTextAlways = false, hoverText, onClick, radius, detail, rotationSpeed}) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
   const planetRef = useRef<Object3D>(null);
   const [text, setText] = useState<string>("");
   let accTime = useRef(0);
-  const refreshRate = 0.2;
 
   useFrame((_state, delta) => {
     if (meshRef.current && planetRef.current) {
       planetRef.current.rotateZ(delta * rotationSpeed)
-      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta).clampScalar(1, 1.2)
       accTime.current += delta;
       if (accTime.current >= refreshRate)
       {
         accTime.current = 0;
-        if (hovered)
+        if (hovered || showTextAlways)
         {
           if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
         }
@@ -132,7 +132,7 @@ const GrayPlanet: FC<PlanetProps> = ({meshRef, hoverText, onClick, radius, detai
   )
 }
 
-const FractolPlanet: FC<PlanetProps> = ({meshRef, onClick, hoverText, rotationSpeed}) => {
+const FractolPlanet: FC<PlanetProps> = ({meshRef, showTextAlways = false, onClick, hoverText, rotationSpeed}) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
   const shaderRef = useRef<any>(null)
@@ -148,13 +148,12 @@ const FractolPlanet: FC<PlanetProps> = ({meshRef, onClick, hoverText, rotationSp
 
   const [text, setText] = useState<string>("");
   let accTime = useRef(0);
-  const refreshRate = 0.2;
   const planetRef = useRef<Object3D>(null);
 
   useFrame((_state, delta) => {
     if (planetRef.current) {
       planetRef.current.rotateZ(delta * rotationSpeed)
-      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta).clampScalar(1, 1.2)
     }
     if (shaderRef.current)
     {
@@ -164,7 +163,7 @@ const FractolPlanet: FC<PlanetProps> = ({meshRef, onClick, hoverText, rotationSp
     if (accTime.current >= refreshRate)
     {
       accTime.current = 0;
-      if (hovered)
+      if (hovered || showTextAlways)
       {
         if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
       }
@@ -198,7 +197,7 @@ const FractolPlanet: FC<PlanetProps> = ({meshRef, onClick, hoverText, rotationSp
   )
 }
 
-const SoLongPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, hoverText, rotationSpeed}) => {
+const SoLongPlanet: FC<PlanetProps> = ({meshRef, showTextAlways = false, meshProps, onClick, hoverText, rotationSpeed}) => {
   const { nodes, materials, animations } = useGLTF(pacmanPath)
   const { actions } = useAnimations(animations, meshRef)
   const [hovered, setHovered] = useState(false);
@@ -207,7 +206,6 @@ const SoLongPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, hoverText, 
   const planetRef = useRef<Object3D>(null);
   const [text, setText] = useState<string>("");
   let accTime = useRef(0);
-  const refreshRate = 0.2;
 
   useEffect(() => {
     actions["PACMAN EAT"]?.play()
@@ -216,12 +214,12 @@ const SoLongPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, hoverText, 
   useFrame((_state, delta) => {
     if (meshRef.current && planetRef.current) {
       planetRef.current.rotateY(delta * rotationSpeed)
-      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta).clampScalar(1, 1.2)
       accTime.current += delta;
       if (accTime.current >= refreshRate)
       {
         accTime.current = 0;
-        if (hovered)
+        if (hovered || showTextAlways)
         {
           if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
         }
@@ -280,24 +278,23 @@ const SoLongPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, hoverText, 
 
 
 
-const Cub3DPlanet: FC<PlanetProps> = ({meshRef, hoverText, onClick, radius, detail, rotationSpeed}) => {
+const Cub3DPlanet: FC<PlanetProps> = ({meshRef, showTextAlways = false, hoverText, onClick, radius, detail, rotationSpeed}) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
 
   const planetRef = useRef<Object3D>(null);
   const [text, setText] = useState<string>("");
   let accTime = useRef(0);
-  const refreshRate = 0.2;
 
   useFrame((_state, delta) => {
     if (meshRef.current && planetRef.current) {
       planetRef.current.rotateZ(delta * rotationSpeed)
-      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta).clampScalar(1, 1.2)
       accTime.current += delta;
       if (accTime.current >= refreshRate)
       {
         accTime.current = 0;
-        if (hovered)
+        if (hovered || showTextAlways)
         {
           if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
         }
@@ -376,7 +373,7 @@ const circleSizeFunc = (x: number) => {
   return Math.sqrt(1 - 4 * x * x)
 }
 
-const MiniRTPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, hoverText, rotationSpeed}) => {
+const MiniRTPlanet: FC<PlanetProps> = ({meshRef, showTextAlways = false, meshProps, onClick, radius, hoverText, rotationSpeed}) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
   const shaderRef = useRef<any>(null)
@@ -388,17 +385,16 @@ const MiniRTPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, hov
   const planetRef = useRef<Object3D>(null);
   const [text, setText] = useState<string>("");
   let accTime = useRef(0);
-  const refreshRate = 0.2;
 
   useFrame((_state, delta) => {
     if (meshRef.current && planetRef.current) {
       planetRef.current.rotateZ(delta * rotationSpeed)
-      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta)
+      planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta).clampScalar(1, 1.2)
       accTime.current += delta;
       if (accTime.current >= refreshRate)
       {
         accTime.current = 0;
-        if (hovered)
+        if (hovered || showTextAlways)
         {
           if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
         }
@@ -464,7 +460,7 @@ const MiniRTPlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, radius, hov
   )
 }
 
-const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, hoverText, rotationSpeed}) => {
+const TranscendencePlanet: FC<PlanetProps> = ({meshRef, showTextAlways = false, meshProps, onClick, hoverText, rotationSpeed}) => {
   const [hovered, setHovered] = useState(false);
   const scale = new Vector3()
   const rightPaddleRef = useRef<Mesh>(null)
@@ -475,7 +471,6 @@ const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, hove
   const planetRef = useRef<Object3D>(null);
   const [text, setText] = useState<string>("");
   let accTime = useRef(0);
-  const refreshRate = 0.2;
 
   useFrame((_state, delta) => {
     if (meshRef.current && planetRef.current) {
@@ -484,7 +479,7 @@ const TranscendencePlanet: FC<PlanetProps> = ({meshRef, meshProps, onClick, hove
       if (accTime.current >= refreshRate)
       {
         accTime.current = 0;
-        if (hovered)
+        if (hovered || showTextAlways)
         {
           if (text != hoverText) setText((old) => old.concat(hoverText[old.length]))
         }
