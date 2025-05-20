@@ -4,6 +4,16 @@
 }
 
 @font-face {
-  font-family: 'pixel';
+  font-family: 'pixel-bold';
   src: url(/10Pixel-Bold.otf);
+}
+
+@font-face {
+  font-family: 'pixel';
+  src: url(/10Pixel-Regular.otf);
+}
+
+@font-face {
+  font-family: 'pixel-thin';
+  src: url(/10Pixel-Thin.otf);
 }

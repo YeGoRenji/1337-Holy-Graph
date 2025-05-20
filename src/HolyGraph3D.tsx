@@ -1,4 +1,4 @@
-import { Color, useFrame } from '@react-three/fiber'
+import { Color, useFrame, useThree } from '@react-three/fiber'
 import {
   Cub3DPlanet,
   FdfPlanet,
@@ -9,9 +9,10 @@ import {
   TranscendencePlanet,
 } from './Planets'
 import { Vector3, BackSide, Mesh, MathUtils } from 'three'
-import { RefObject, Suspense, useRef } from 'react'
+import { RefObject, Suspense, useEffect, useRef } from 'react'
 import { Bounds, CameraControls, Circle, Outlines, Ring, Sphere, useBounds } from '@react-three/drei'
 import { useControls } from 'leva'
+import { useSelectPlanetContext } from './context/selectPlanetContext'
 
 type Props = {}
 
@@ -26,12 +27,17 @@ function Orbit({
   color: Color
   rotPerSec?: number
 }) {
+  const {isTravelling} = useSelectPlanetContext();
+  const oldTime = useRef(0);
+
   useFrame(({ clock }, _delta) => {
     let phase = 0
     group.forEach((refMesh) => {
-      refMesh.current && rotateAroundMiddle(clock.elapsedTime, rotPerSec, phase, refMesh.current, radius)
+      refMesh.current && rotateAroundMiddle(isTravelling ? oldTime.current : clock.elapsedTime, rotPerSec, phase, refMesh.current, radius)
       phase += (2 * Math.PI) / group.length
     })
+    if (!isTravelling)
+      oldTime.current = clock.elapsedTime;
   })
 
   return (
@@ -59,10 +65,18 @@ function HolyGraph3D({}: Props) {
   const miniRTRef = useRef<Mesh>(null)
   const transRef = useRef<Mesh>(null)
   const cameraControlsRef = useRef<CameraControls>(null)
+  const {camera} = useThree();
 
   const leva = useControls({
     showTextAlways: { value: false, label: 'Always Show Text' },
   })
+
+  useEffect(() => {
+    camera.position.set(0, 0, 20);
+    return () => {
+    }
+  }, [])
+  
 
   return (
     <>

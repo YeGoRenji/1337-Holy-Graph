@@ -14,6 +14,7 @@ import pumpkinPath from './assets/models/pumpkinGeometry.glb'
 import pingpongPath from './assets/models/pingpong.glb'
 import { RotationAwareTrail } from './components/RotationAwareTrail'
 import { useSelectPlanetContext } from './context/selectPlanetContext'
+import { planetData } from './PlanetData'
 
 export type PlanetProps = {
   meshRef: RefObject<Mesh | null>
@@ -39,7 +40,7 @@ const FdfPlanet: FC<PlanetProps> = ({
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
   
-  const {setSelectedPlanet} = useSelectPlanetContext();
+  const {setSelectedPlanet, selectedPlanet, setTravelling} = useSelectPlanetContext();
 
   const planetRef = useRef<Object3D>(null)
   const [text, setText] = useState<string>('')
@@ -72,9 +73,13 @@ const FdfPlanet: FC<PlanetProps> = ({
         ref={planetRef}
         onPointerEnter={() => setHovered(true)}
         onPointerOut={() => setHovered(false)}
-        onClick={() => setSelectedPlanet({
-          planet: FdfPlanet
-        })}
+        onClick={() => {
+          if (selectedPlanet === null)
+          {
+            setTravelling(true)
+            setSelectedPlanet({ planet: FdfPlanet, mesh: meshRef.current, planetInfo: planetData['fdf'] })
+          }
+        }}
       >
         <Sphere args={[radius * 0.8]}>
           <meshBasicMaterial color="black" />

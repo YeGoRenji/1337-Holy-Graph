@@ -6,13 +6,14 @@ import { FC, Suspense, useEffect, useRef, useState } from 'react'
 import ScanMaterial from './materials/ScanMaterial'
 import DottedScanMaterial from './materials/DottedScanMaterial'
 import FractalMaterial from './materials/FractalMaterial'
-import { ChromaticAberration, DotScreen, EffectComposer, Scanline, Vignette } from '@react-three/postprocessing'
+import { BrightnessContrast, ChromaticAberration, DotScreen, EffectComposer, Scanline, Vignette } from '@react-three/postprocessing'
 import { BlendFunction } from 'postprocessing'
 import { LightspeedEffect } from './components/LightSpeed'
 import { folder, useControls } from 'leva'
 import { Cub3DPlanet, FractolPlanet, MiniRTPlanet, PlanetProps, SoLongPlanet } from './Planets'
-import { Mesh } from 'three'
+import { MathUtils, Mesh, Quaternion, Vector3 } from 'three'
 import { SelectedPlanet, SelectPlanetContext, useSelectPlanetContext } from './context/selectPlanetContext'
+import { easing } from 'maath'
 
 extend({ ScanMaterial })
 extend({ DottedScanMaterial })
@@ -35,31 +36,47 @@ function LandingOnPlanet({ Planet }: { Planet: FC<PlanetProps> }) {
 }
 
 function RightBar() {
-  const { setSelectedPlanet } = useSelectPlanetContext();
+  const { setSelectedPlanet, selectedPlanet } = useSelectPlanetContext();
 
   return (
-    <div style={{ height: '100vh', width: '25vw', top: 0, right: 0, position: 'fixed', fontFamily: 'pixel', backgroundColor: "#50505020", zIndex: 2}}>
-      <h1 style={{color: 'white'}}>
-        Hello
-      </h1>
-      <button onClick={() => setSelectedPlanet(null)} style={{ width: "100px", height: "50px", backgroundColor: 'white'}}>
-        Back
-      </button>
+    <div
+      style={{
+        padding: '25px 25px',
+        height: '100vh',
+        width: '25vw',
+        top: 0,
+        right: 0,
+        position: 'fixed',
+        backgroundColor: '#50505020',
+        zIndex: 2,
+        display: "grid",
+        gridTemplateRows: "80% auto"
+      }}
+    >
+      <div>
+        <h1 style={{ color: 'white', fontSize: 50, fontFamily: 'pixel-bold' }}>{selectedPlanet?.planetInfo.name}</h1>
+        <p style={{ fontFamily: 'pixel', color: 'white', fontSize: 25 }}>{selectedPlanet?.planetInfo.description}</p>
+      </div>
+      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
+        <button
+          onClick={() => setSelectedPlanet(null)}
+          style={{ width: '100px', height: '50px', fontFamily: 'pixel', fontSize: 25  }}
+        >
+          Back
+        </button>
+      </div>
     </div>
   )
 }
 
 function App() {
-  const leva = useControls({
-    t: { value: 0, min: 0, max: 1, label: 'Test' },
-  })
-
   const [selectedPlanet, setSelectedPlanet] = useState<SelectedPlanet>(null)
+  const [isTravelling, setTravelling] = useState<boolean>(false);
 
   return (
     <>
-      <SelectPlanetContext.Provider value={{setSelectedPlanet}}>
-        {selectedPlanet && <RightBar/>}
+      <SelectPlanetContext.Provider value={{selectedPlanet, setSelectedPlanet, setTravelling, isTravelling}}>
+        {!isTravelling && selectedPlanet && <RightBar/>}
       </SelectPlanetContext.Provider>
       <Canvas style={{ height: '100vh' }}>
         <color attach="background" args={['#101018']} />
@@ -69,18 +86,14 @@ function App() {
           <ambientLight intensity={1} />
           <spotLight position={[100, 100, 0]} angle={0.15} penumbra={1} decay={0} intensity={Math.PI} />
 
-          {selectedPlanet ? <LandingOnPlanet Planet={selectedPlanet.planet} /> : 
-          <SelectPlanetContext.Provider value={{setSelectedPlanet}}>
-            <HolyGraph3D />
+          <SelectPlanetContext.Provider value={{selectedPlanet, setSelectedPlanet, setTravelling, isTravelling}}>
+
+            {(!isTravelling && selectedPlanet) ? <LandingOnPlanet Planet={selectedPlanet.planet} /> : 
+              <HolyGraph3D />
+            }
+
+            <PostProcessing/>
           </SelectPlanetContext.Provider>
-          }
-          <EffectComposer>
-            <LightspeedEffect {...leva} scale={leva.t * 0.04} blendFunction={BlendFunction.ADD} />
-            <ChromaticAberration
-              blendFunction={BlendFunction.NORMAL} // blend mode
-              offset={[leva.t * 0.001, leva.t * 0.001]} // color offset
-            />
-          </EffectComposer>
 
           <OrbitControls
             enabled={selectedPlanet === null}
@@ -93,6 +106,45 @@ function App() {
     </>
   )
 }
+
+function PostProcessing({p = new Vector3()}: {p?: Vector3}) {
+  const [travelEffectParam, setTravelEffectParam] = useState(0);
+  const {setSelectedPlanet, setTravelling, isTravelling, selectedPlanet} = useSelectPlanetContext();
+
+  useFrame((state, delta) => {
+    if (isTravelling && travelEffectParam < 1) {
+      setTravelEffectParam((prev) => MathUtils.clamp(prev + delta / 2, 0, 1));
+      // console.log(travelEffectParam);
+      if (selectedPlanet && selectedPlanet.mesh !== null) {
+        // selectedPlanet.mesh.localToWorld(p.set(0, 0, 0))
+        // state.c
+        p = p.subVectors(state.camera.position, selectedPlanet.mesh.position).setLength(0.5)
+        p.add(selectedPlanet.mesh.position)
+        easing.damp3(state.camera.position, p, 0.4, delta / 2);
+        easing.dampLookAt(state.camera, selectedPlanet.mesh.position, 0.4, delta / 2);
+      }
+    } else if (isTravelling) {
+      console.log("Finished");
+      setTravelling(false);
+    } else {
+      setTravelEffectParam((prev) => MathUtils.clamp(prev - delta / 2, 0, 1));
+    }
+  });
+
+  return (
+    <EffectComposer>
+      <LightspeedEffect speed={5} scale={travelEffectParam * 0.04} blendFunction={BlendFunction.ADD} />
+      <BrightnessContrast 
+        contrast={travelEffectParam > 0.7 ? -(travelEffectParam - 0.7) / 0.3 : 0}
+      />
+      <ChromaticAberration
+        blendFunction={BlendFunction.NORMAL}
+        offset={[travelEffectParam * 0.002, travelEffectParam * 0.002]}
+      />
+    </EffectComposer>
+  );
+}
+
 
 // <LightspeedEffect
 // speed={speed}
