@@ -2,7 +2,7 @@
 import { Helper, Html, OrbitControls, PivotControls, Sphere, Stars, Wireframe } from '@react-three/drei'
 import { Canvas, extend, useFrame, useThree } from '@react-three/fiber'
 import HolyGraph3D from './HolyGraph3D'
-import { FC, Suspense, useEffect, useRef, useState } from 'react'
+import { CSSProperties, FC, Suspense, useEffect, useRef, useState } from 'react'
 import ScanMaterial from './materials/ScanMaterial'
 import DottedScanMaterial from './materials/DottedScanMaterial'
 import FractalMaterial from './materials/FractalMaterial'
@@ -14,6 +14,7 @@ import { Cub3DPlanet, FractolPlanet, MiniRTPlanet, PlanetProps, SoLongPlanet } f
 import { MathUtils, Mesh, Quaternion, Vector3 } from 'three'
 import { SelectedPlanet, SelectPlanetContext, useSelectPlanetContext } from './context/selectPlanetContext'
 import { easing } from 'maath'
+import Button from './components/Button'
 
 extend({ ScanMaterial })
 extend({ DottedScanMaterial })
@@ -35,8 +36,14 @@ function LandingOnPlanet({ Planet }: { Planet: FC<PlanetProps> }) {
   )
 }
 
+const defaultTextStyle: CSSProperties = {
+  color: 'white',
+  fontFamily: 'pixel',
+  fontSize: 25
+}
+
 function RightBar() {
-  const { setSelectedPlanet, selectedPlanet } = useSelectPlanetContext();
+  const { setSelectedPlanet, selectedPlanet, setTravelling } = useSelectPlanetContext();
 
   return (
     <div
@@ -53,17 +60,31 @@ function RightBar() {
         gridTemplateRows: "80% auto"
       }}
     >
-      <div>
-        <h1 style={{ color: 'white', fontSize: 50, fontFamily: 'pixel-bold' }}>{selectedPlanet?.planetInfo.name}</h1>
-        <p style={{ fontFamily: 'pixel', color: 'white', fontSize: 25 }}>{selectedPlanet?.planetInfo.description}</p>
+      <div style={{display: 'flex', flexDirection: 'column', gap: 26}}>
+        <h1 style={{ ...defaultTextStyle, fontSize: 50, fontFamily: 'pixel-bold' }}>&gt; {selectedPlanet?.planetInfo.name}</h1>
+        <p style={{ ...defaultTextStyle }}>{selectedPlanet?.planetInfo.description}</p>
+        <div style={{...defaultTextStyle}}>
+          <h2 style={{ fontSize: 35, fontFamily: 'pixel-bold' }}>Skills:</h2>
+          <div style={{fontSize: 20, display: 'flex', flexWrap: 'wrap', gap: 20}}>
+            {selectedPlanet?.planetInfo.skills.map(skill => (
+              <div style={{backgroundColor: 'white', color: '#101018', padding: '5px 10px'}}>{skill}</div>
+            ))}
+          </div>
+        </div>
       </div>
       <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
-        <button
-          onClick={() => setSelectedPlanet(null)}
-          style={{ width: '100px', height: '50px', fontFamily: 'pixel', fontSize: 25  }}
+        <Button
+          onClick={() => {
+            setSelectedPlanet(null)
+            // setTravelling(true)
+          }}
+          >
+          Back
+        </Button>
+        {/* <button
         >
           Back
-        </button>
+        </button> */}
       </div>
     </div>
   )
