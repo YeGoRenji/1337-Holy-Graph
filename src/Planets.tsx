@@ -145,6 +145,7 @@ const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, onCli
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
   const shaderRef = useRef<any>(null)
+  const {setSelectedPlanet, selectedPlanet, setTravelling} = useSelectPlanetContext();
 
   const { nodes } = useGLTF(fractolPath)
   const [colorMap, displacement, normalMap] = useTexture(
@@ -189,6 +190,13 @@ const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, onCli
         onPointerEnter={() => setHovered(true)}
         onPointerOut={() => setHovered(false)}
         geometry={nodes.Fractol.geometry}
+        onClick={() => {
+          if (selectedPlanet === null)
+          {
+            setTravelling(true)
+            setSelectedPlanet({ planet: FractolPlanet, mesh: meshRef.current, planetInfo: planetData['fractol'] })
+          }
+        }}
       >
         <meshStandardMaterial
           color={'#FF9000'}
@@ -215,6 +223,7 @@ const SoLongPlanet: FC<PlanetProps> = ({
   const { actions } = useAnimations(animations, meshRef)
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
+  const {setSelectedPlanet, selectedPlanet, setTravelling} = useSelectPlanetContext();
 
   const planetRef = useRef<Object3D>(null)
   const [text, setText] = useState<string>('')
@@ -250,7 +259,13 @@ const SoLongPlanet: FC<PlanetProps> = ({
       <group
         onPointerEnter={() => setHovered(true)}
         onPointerOut={() => setHovered(false)}
-        onClick={() => onClick(meshRef.current!)}
+        onClick={() => {
+          if (selectedPlanet === null)
+          {
+            setTravelling(true)
+            setSelectedPlanet({ planet: SoLongPlanet, mesh: meshRef.current, planetInfo: planetData['soLong'] })
+          }
+        }}
         rotation={[Math.PI / 2, 0, 0]}
         ref={planetRef}
       >
@@ -298,6 +313,7 @@ const Cub3DPlanet: FC<PlanetProps> = ({
 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
+  const {setSelectedPlanet, selectedPlanet, setTravelling} = useSelectPlanetContext();
 
   const planetRef = useRef<Object3D>(null)
   const [text, setText] = useState<string>('')
@@ -326,7 +342,15 @@ const Cub3DPlanet: FC<PlanetProps> = ({
           {text}
         </Text>
       </Billboard>
-      <group ref={planetRef} onPointerEnter={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
+      <group ref={planetRef} onPointerEnter={() => setHovered(true)} onPointerOut={() => setHovered(false)}
+        onClick={() => {
+          if (selectedPlanet === null)
+          {
+            setTravelling(true)
+            setSelectedPlanet({ planet: Cub3DPlanet, mesh: meshRef.current, planetInfo: planetData['cub3d'] })
+          }
+        }}
+        >
         <Pumpkin scale={1.005} />
         <mesh>
           <sphereGeometry args={[radius, detail * 16, detail * 8]} />
@@ -397,6 +421,7 @@ const MiniRTPlanet: FC<PlanetProps> = ({
   const [currentShape, setCurrentShape] = useState(0)
   const shapes_len = 4
   const scannerRef = useRef<Object3D>(null)
+  const {setSelectedPlanet, selectedPlanet, setTravelling} = useSelectPlanetContext();
 
   const planetRef = useRef<Object3D>(null)
   const [text, setText] = useState<string>('')
@@ -441,7 +466,15 @@ const MiniRTPlanet: FC<PlanetProps> = ({
           {text}
         </Text>
       </Billboard>
-      <group ref={planetRef} onPointerEnter={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
+      <group ref={planetRef} onPointerEnter={() => setHovered(true)} onPointerOut={() => setHovered(false)}
+        onClick={() => {
+          if (selectedPlanet === null)
+          {
+            setTravelling(true)
+            setSelectedPlanet({ planet: MiniRTPlanet, mesh: meshRef.current, planetInfo: planetData['minirt'] })
+          }
+        }}
+        >
         <mesh>
           <sphereGeometry args={[radius]} />
           <meshMatcapMaterial transparent opacity={0.2} color={'#FF5050'} />
@@ -484,6 +517,7 @@ const TranscendencePlanet: FC<PlanetProps> = ({
   const leftPaddleRef = useRef<Mesh>(null)
   const { nodes, materials } = useGLTF(pingpongPath)
   const coreRef = useRef<Mesh>(null)
+  const {setSelectedPlanet, selectedPlanet, setTravelling} = useSelectPlanetContext();
 
   const planetRef = useRef<Object3D>(null)
   const [text, setText] = useState<string>('')
@@ -514,7 +548,15 @@ const TranscendencePlanet: FC<PlanetProps> = ({
           {text}
         </Text>
       </Billboard>
-      <group ref={planetRef} onPointerEnter={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
+      <group ref={planetRef} onPointerEnter={() => setHovered(true)} onPointerOut={() => setHovered(false)}
+        onClick={() => {
+          if (selectedPlanet === null)
+          {
+            setTravelling(true)
+            setSelectedPlanet({ planet: TranscendencePlanet, mesh: meshRef.current, planetInfo: planetData['ftTranscendence'] })
+          }
+        }}
+        >
         <mesh ref={coreRef} geometry={nodes.Table.geometry} rotation={[Math.PI / 2, 0, 0]}>
           {/* <icosahedronGeometry args={[radius, detail]} /> */}
           <meshStandardMaterial map={materials.PingPong.map} />

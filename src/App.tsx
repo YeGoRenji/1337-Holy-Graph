@@ -70,6 +70,9 @@ function RightBar() {
               <div style={{backgroundColor: 'white', color: '#101018', padding: '5px 10px'}}>{skill}</div>
             ))}
           </div>
+          {/* <div>
+            <Button style={{width: '100px'}}>Example 1</Button>
+          </div> */}
         </div>
       </div>
       <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
@@ -81,10 +84,6 @@ function RightBar() {
           >
           Back
         </Button>
-        {/* <button
-        >
-          Back
-        </button> */}
       </div>
     </div>
   )

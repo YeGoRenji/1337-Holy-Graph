@@ -22,10 +22,10 @@ function Button({ children, ...props }: PropsWithChildren<Props>) {
 
   return (
     <div 
-      style={defaultStyle} 
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       {...props}
+      style={{...defaultStyle, ...props.style}} 
       >
       {children}
     </div>

@@ -79,7 +79,7 @@ function HolyGraph3D({}: Props) {
   
 
   return (
-    <>
+    <group>
       <GrayPlanet {...leva} hoverText="libft" meshRef={libftRef} onClick={() => {}} radius={0.5} rotationSpeed={2} />
 
       {/** Circle 2 */}
@@ -147,7 +147,7 @@ function HolyGraph3D({}: Props) {
       /> */}
       {/* <Orbit radius={1} color={"white"}/> */}
       {/* <Ring args={[0.89, 0.9]}/> */}
-    </>
+    </group>
   )
 }
 
