@@ -1,20 +1,20 @@
 // import { useState } from 'react'
-import { Helper, Html, OrbitControls, PivotControls, Sphere, Stars, Wireframe } from '@react-three/drei'
+import { Environment, Html, OrbitControls, Stars } from '@react-three/drei'
 import { Canvas, extend, useFrame, useThree } from '@react-three/fiber'
 import HolyGraph3D from './HolyGraph3D'
 import { CSSProperties, FC, Suspense, useEffect, useRef, useState } from 'react'
 import ScanMaterial from './materials/ScanMaterial'
 import DottedScanMaterial from './materials/DottedScanMaterial'
 import FractalMaterial from './materials/FractalMaterial'
-import { BrightnessContrast, ChromaticAberration, DotScreen, EffectComposer, Scanline, Vignette } from '@react-three/postprocessing'
+import { BrightnessContrast, ChromaticAberration, EffectComposer } from '@react-three/postprocessing'
 import { BlendFunction } from 'postprocessing'
 import { LightspeedEffect } from './components/LightSpeed'
-import { folder, useControls } from 'leva'
-import { Cub3DPlanet, FractolPlanet, MiniRTPlanet, PlanetProps, SoLongPlanet } from './Planets'
-import { MathUtils, Mesh, Quaternion, Vector3 } from 'three'
+import { PlanetProps } from './Planets'
+import { MathUtils, Mesh, Vector3 } from 'three'
 import { SelectedPlanet, SelectPlanetContext, useSelectPlanetContext } from './context/selectPlanetContext'
 import { easing } from 'maath'
 import Button from './components/Button'
+import hdriPath from './assets/hdri/galaxy.hdr'
 
 extend({ ScanMaterial })
 extend({ DottedScanMaterial })
@@ -30,7 +30,7 @@ function LandingOnPlanet({ Planet }: { Planet: FC<PlanetProps> }) {
   })
 
   return (
-    <group rotation={[-Math.PI / 2, 0, 0]}>
+    <group>
       <Planet meshRef={ref} hoverText={''} onClick={() => {}} radius={0.5} detail={8} rotationSpeed={0.2} />
     </group>
   )
@@ -43,7 +43,7 @@ const defaultTextStyle: CSSProperties = {
 }
 
 function RightBar() {
-  const { setSelectedPlanet, selectedPlanet, setTravelling } = useSelectPlanetContext();
+  const { setSelectedPlanet, selectedPlanet } = useSelectPlanetContext();
 
   return (
     <div
@@ -98,10 +98,19 @@ function App() {
       <SelectPlanetContext.Provider value={{selectedPlanet, setSelectedPlanet, setTravelling, isTravelling}}>
         {!isTravelling && selectedPlanet && <RightBar/>}
       </SelectPlanetContext.Provider>
-      <Canvas style={{ height: '100vh' }}>
+      <Canvas style={{ height: '100vh', background: '#101018' }}>
+
         <color attach="background" args={['#101018']} />
 
         <Suspense fallback={<Html center style={{fontSize: 50, color: "white", fontFamily: 'pixel'}}>Loading...</Html>}>
+
+          <Environment
+            files={hdriPath}
+            background
+            blur={0.4}
+            backgroundIntensity={0.5}
+          />
+
           <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
           <ambientLight intensity={1} />
           <spotLight position={[100, 100, 0]} angle={0.15} penumbra={1} decay={0} intensity={Math.PI} />
@@ -117,7 +126,10 @@ function App() {
 
           <OrbitControls
             enabled={selectedPlanet === null}
-            // minDistance={2}
+            minPolarAngle={Math.PI/4}
+            maxPolarAngle={Math.PI/4 + Math.PI/8}
+            minDistance={2}
+            maxDistance={40}
             enablePan={false}
             makeDefault
           />

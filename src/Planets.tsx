@@ -5,7 +5,7 @@ import { BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Object3D, RepeatWr
 import { useGLTF, useTexture } from '@react-three/drei'
 
 import fractolPath from './assets/models/Fractol.glb'
-import fractolBaseMap from './assets/textures/MandelBrotSet.png'
+import fractolBaseMap from './assets/textures/MandelBrotSetNew.png'
 import fractolDisplacement from './assets/textures/MandelBrotSetDisplacement.png'
 import fractolNormal from './assets/textures/MandelBrotSetNormalMap.png'
 import pacmanPath from './assets/models/PACMAN.glb'
@@ -48,7 +48,7 @@ const FdfPlanet: FC<PlanetProps> = ({
 
   useFrame((_state, delta) => {
     if (meshRef.current && planetRef.current) {
-      planetRef.current.rotateZ(delta * rotationSpeed)
+      planetRef.current.rotateY(delta * rotationSpeed)
       planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta).clampScalar(1, 1.2)
       accTime.current += delta
       if (accTime.current >= refreshRate) {
@@ -112,7 +112,7 @@ const GrayPlanet: FC<PlanetProps> = ({
 
   useFrame((_state, delta) => {
     if (meshRef.current && planetRef.current) {
-      planetRef.current.rotateZ(delta * rotationSpeed)
+      planetRef.current.rotateY(delta * rotationSpeed)
       planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta).clampScalar(1, 1.2)
       accTime.current += delta
       if (accTime.current >= refreshRate) {
@@ -161,7 +161,7 @@ const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, onCli
 
   useFrame((_state, delta) => {
     if (planetRef.current) {
-      planetRef.current.rotateZ(delta * rotationSpeed)
+      planetRef.current.rotateY(delta * rotationSpeed)
       planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta).clampScalar(1, 1.2)
     }
     if (shaderRef.current) {
@@ -199,7 +199,7 @@ const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, onCli
         }}
       >
         <meshStandardMaterial
-          color={'#FF9000'}
+          // color={'#FF9000'}
           map={colorMap}
           normalScale={2}
           displacementMap={displacement}
@@ -266,7 +266,6 @@ const SoLongPlanet: FC<PlanetProps> = ({
             setSelectedPlanet({ planet: SoLongPlanet, mesh: meshRef.current, planetInfo: planetData['soLong'] })
           }
         }}
-        rotation={[Math.PI / 2, 0, 0]}
         ref={planetRef}
       >
         <group name="Scene">
@@ -321,7 +320,7 @@ const Cub3DPlanet: FC<PlanetProps> = ({
 
   useFrame((_state, delta) => {
     if (meshRef.current && planetRef.current) {
-      planetRef.current.rotateZ(delta * rotationSpeed)
+      planetRef.current.rotateY(delta * rotationSpeed)
       planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta).clampScalar(1, 1.2)
       accTime.current += delta
       if (accTime.current >= refreshRate) {
@@ -429,7 +428,7 @@ const MiniRTPlanet: FC<PlanetProps> = ({
 
   useFrame((_state, delta) => {
     if (meshRef.current && planetRef.current) {
-      planetRef.current.rotateZ(delta * rotationSpeed)
+      planetRef.current.rotateY(delta * rotationSpeed)
       planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta).clampScalar(1, 1.2)
       accTime.current += delta
       if (accTime.current >= refreshRate) {
@@ -525,7 +524,7 @@ const TranscendencePlanet: FC<PlanetProps> = ({
 
   useFrame((_state, delta) => {
     if (meshRef.current && planetRef.current) {
-      planetRef.current.rotateZ(delta * rotationSpeed)
+      planetRef.current.rotateY(delta * rotationSpeed)
       accTime.current += delta
       if (accTime.current >= refreshRate) {
         accTime.current = 0
@@ -557,7 +556,7 @@ const TranscendencePlanet: FC<PlanetProps> = ({
           }
         }}
         >
-        <mesh ref={coreRef} geometry={nodes.Table.geometry} rotation={[Math.PI / 2, 0, 0]}>
+        <mesh ref={coreRef} geometry={nodes.Table.geometry}>
           {/* <icosahedronGeometry args={[radius, detail]} /> */}
           <meshStandardMaterial map={materials.PingPong.map} />
         </mesh>
