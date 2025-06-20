@@ -1,5 +1,5 @@
 // import { useState } from 'react'
-import { Environment, Html, OrbitControls, Stars } from '@react-three/drei'
+import { Environment, Float, Html, OrbitControls, Stars } from '@react-three/drei'
 import { Canvas, extend, useFrame, useThree } from '@react-three/fiber'
 import HolyGraph3D from './HolyGraph3D'
 import { CSSProperties, FC, Suspense, useEffect, useRef, useState } from 'react'
@@ -32,6 +32,24 @@ function LandingOnPlanet({ Planet }: { Planet: FC<PlanetProps> }) {
   return (
     <group>
       <Planet meshRef={ref} hoverText={''} onClick={() => {}} radius={0.5} detail={8} rotationSpeed={0.2} />
+      <Float floatIntensity={1} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
+        <mesh scale={0.1} position={[0.5, 0.5, -0.2]}>
+          <coneGeometry args={[0.5]}/>
+          <meshBasicMaterial wireframe/>
+        </mesh>
+      </Float>
+      <Float floatIntensity={1} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
+        <mesh scale={0.1} position={[0.7, 0.5, -0.2]}> 
+          <boxGeometry />
+          <meshBasicMaterial wireframe/>
+        </mesh>
+      </Float>
+      <Float floatIntensity={1} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
+        <mesh scale={0.1} position={[0.9, 0.3, -0.2]}> 
+          <icosahedronGeometry args={[1, 2]} />
+          <meshBasicMaterial wireframe/>
+        </mesh>
+      </Float>
     </group>
   )
 }
@@ -69,6 +87,14 @@ function RightBar() {
             {selectedPlanet?.planetInfo.skills.map(skill => (
               <div style={{backgroundColor: 'white', color: '#101018', padding: '5px 10px'}}>{skill}</div>
             ))}
+          </div>
+          <div style={{marginTop: '1rem'}}>
+            <h2 style={{ fontSize: 35, fontFamily: 'pixel-bold' }}>Examples: </h2>
+            <div style={{overflowY: 'scroll', height: '800px'}}>
+              {selectedPlanet?.planetInfo.videos.map(
+                (file) => <video loop muted autoPlay width="100%" src={`/videos/${file}`}/>
+              )}
+            </div>
           </div>
           {/* <div>
             <Button style={{width: '100px'}}>Example 1</Button>
