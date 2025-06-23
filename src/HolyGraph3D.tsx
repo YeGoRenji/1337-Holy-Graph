@@ -8,9 +8,9 @@ import {
   SoLongPlanet,
   TranscendencePlanet,
 } from './Planets'
-import { Vector3, BackSide, Mesh, MathUtils } from 'three'
-import { RefObject, Suspense, useEffect, useRef } from 'react'
-import { Bounds, CameraControls, Circle, Outlines, Ring, Sphere, useBounds } from '@react-three/drei'
+import { Mesh, Vector3 } from 'three'
+import { RefObject, useEffect, useRef } from 'react'
+import { CameraControls, Ring } from '@react-three/drei'
 import { useControls } from 'leva'
 import { useSelectPlanetContext } from './context/selectPlanetContext'
 
@@ -21,19 +21,37 @@ function Orbit({
   radius,
   color,
   rotPerSec = 0.1,
+  subRotPersec = 0.05,
+  subRadius = 0.1
 }: {
-  group: RefObject<Mesh | null>[]
+  group: (RefObject<Mesh | null>[] | RefObject<Mesh | null>)[]
   radius: number
   color: Color
   rotPerSec?: number
+  subRotPersec?: number
+  subRadius?: number
 }) {
   const {isTravelling} = useSelectPlanetContext();
   const oldTime = useRef(0);
 
   useFrame(({ clock }, _delta) => {
     let phase = 0
+    let subPhase = 0;
+    let time = isTravelling ? oldTime.current : clock.elapsedTime;
+
     group.forEach((refMesh) => {
-      refMesh.current && rotateAroundMiddle(isTravelling ? oldTime.current : clock.elapsedTime, rotPerSec, phase, refMesh.current, radius)
+      // if (refMesh  RefObject<Mesh | null>[])
+      if (refMesh instanceof Array)
+      {
+        refMesh.forEach(ref => {
+          ref.current && rotateAroundPointSubOrbit(time, rotPerSec, phase, ref.current, radius, subRotPersec, subPhase, subRadius)
+
+          subPhase += (2 * Math.PI) / refMesh.length;
+        })
+      } else {
+        refMesh.current && rotateAroundMiddle(time, rotPerSec, phase, refMesh.current, radius)
+      }
+
       phase += (2 * Math.PI) / group.length
     })
     if (!isTravelling)
@@ -56,15 +74,66 @@ function rotateAroundMiddle(time: number, rotPerSec: number, phase: number, mesh
   mesh.position.z = radius * Math.sin(2 * Math.PI * time * rotPerSec + phase)
 }
 
+function rotateAroundPointSubOrbit(time: number, rotPerSec1: number, phase1: number, mesh: Mesh, radius1: number, rotPerSec2: number, phase2: number, radius2: number) {
+  let xInOrbit = radius1 * Math.cos(2 * Math.PI * time * rotPerSec1 + phase1)
+  let zInOrbit = radius1 * Math.sin(2 * Math.PI * time * rotPerSec1 + phase1)
+
+  let xInSubOrbit = radius2 * Math.cos(2 * Math.PI * time * rotPerSec2 + phase2) + xInOrbit
+  let zInSubOrbit = radius2 * Math.sin(2 * Math.PI * time * rotPerSec2 + phase2) + zInOrbit
+
+  mesh.position.x = xInSubOrbit;
+  mesh.position.z = zInSubOrbit;
+}
+
 function HolyGraph3D({}: Props) {
-  const fdfRef = useRef<Mesh>(null)
   const libftRef = useRef<Mesh>(null)
+
+  // Circle 1
+  const bornRef = useRef<Mesh>(null)
+  const printfRef = useRef<Mesh>(null)
+  const gnlRef = useRef<Mesh>(null)
+
+  // Circle 2
+  const pipexRef = useRef<Mesh>(null)
+  const miniTalkRef = useRef<Mesh>(null)
+  const pushSwapRef = useRef<Mesh>(null)
+
+  const fdfRef = useRef<Mesh>(null)
   const fractolRef = useRef<Mesh>(null)
   const soLongRef = useRef<Mesh>(null)
+
+  // Circle 3
+  const minishellRef = useRef<Mesh>(null)
+  const philoRef = useRef<Mesh>(null)
+
+  // Circle 4
+  const netRef = useRef<Mesh>(null)
+
+  const cpp00Ref = useRef<Mesh>(null)
+  const cpp01Ref = useRef<Mesh>(null)
+  const cpp02Ref = useRef<Mesh>(null)
+  const cpp03Ref = useRef<Mesh>(null)
+  const cpp04Ref = useRef<Mesh>(null)
+
   const cub3DRef = useRef<Mesh>(null)
   const miniRTRef = useRef<Mesh>(null)
+
+  // Circle 5
+  const ircRef = useRef<Mesh>(null)
+  const webServRef = useRef<Mesh>(null)
+  const inceptionRef = useRef<Mesh>(null)
+
+  const cpp05Ref = useRef<Mesh>(null)
+  const cpp06Ref = useRef<Mesh>(null)
+  const cpp07Ref = useRef<Mesh>(null)
+  const cpp08Ref = useRef<Mesh>(null)
+  const cpp09Ref = useRef<Mesh>(null)
+
+  // Circle 6
   const transRef = useRef<Mesh>(null)
-  const cameraControlsRef = useRef<CameraControls>(null)
+
+
+  // --------
   const {camera} = useThree();
 
   const leva = useControls({
@@ -80,63 +149,92 @@ function HolyGraph3D({}: Props) {
 
   return (
     <group>
-      <GrayPlanet {...leva} hoverText="libft" meshRef={libftRef} onClick={() => {}} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="libft" meshRef={libftRef} radius={0.5} rotationSpeed={2} />
+
+      {/** Circle 1 */}
+      <GrayPlanet {...leva} hoverText="Born2beroot" meshRef={bornRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="ft_printf" meshRef={printfRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="get_next_line" meshRef={gnlRef} radius={0.5} rotationSpeed={2} />
 
       {/** Circle 2 */}
       <SoLongPlanet
         {...leva}
         meshRef={soLongRef}
-        onClick={() => {}}
         hoverText="so_long"
         radius={0}
         detail={0}
         rotationSpeed={2}
       />
-
-      <FdfPlanet {...leva} hoverText="FdF" meshRef={fdfRef} onClick={() => {}} radius={0.5} rotationSpeed={2} />
-
+      <FdfPlanet {...leva} hoverText="FdF" meshRef={fdfRef} radius={0.5} rotationSpeed={2} />
       <FractolPlanet
         {...leva}
         hoverText="fract-ol"
         meshRef={fractolRef}
-        onClick={() => {}}
         radius={0}
         rotationSpeed={2}
       />
+
+      <GrayPlanet {...leva} hoverText="minitalk" meshRef={miniTalkRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="pipex" meshRef={pipexRef} radius={0.5} rotationSpeed={2} />
+
+      <GrayPlanet {...leva} hoverText="push_swap" meshRef={pushSwapRef} radius={0.5} rotationSpeed={2} />
+
+      {/** Circle 3 */}
+      <GrayPlanet {...leva} hoverText="minishell" meshRef={minishellRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="Philosophers" meshRef={philoRef} radius={0.5} rotationSpeed={2} />
 
       {/** Circle 4 */}
       <Cub3DPlanet
         {...leva}
         hoverText="cub3D"
         meshRef={cub3DRef}
-        onClick={() => {}}
         radius={0.5}
         rotationSpeed={0}
       />
-
       <MiniRTPlanet
         {...leva}
         hoverText="miniRT"
         meshRef={miniRTRef}
-        onClick={() => {}}
         radius={0.5}
         rotationSpeed={0}
       />
+
+      <GrayPlanet {...leva} hoverText="NetPractice" meshRef={netRef} radius={0.5} rotationSpeed={2} />
+
+      <GrayPlanet {...leva} hoverText="CPP Module 00" meshRef={cpp00Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP Module 01" meshRef={cpp01Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP Module 02" meshRef={cpp02Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP Module 03" meshRef={cpp03Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP Module 04" meshRef={cpp04Ref} radius={0.5} rotationSpeed={2} />
+
+      {/** Circle 5 */}
+      <GrayPlanet {...leva} hoverText="Inception" meshRef={inceptionRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="webserv" meshRef={webServRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="ft_irc" meshRef={ircRef} radius={0.5} rotationSpeed={2} />
+
+      <GrayPlanet {...leva} hoverText="CPP Module 05" meshRef={cpp05Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP Module 06" meshRef={cpp06Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP Module 07" meshRef={cpp07Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP Module 08" meshRef={cpp08Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP Module 09" meshRef={cpp09Ref} radius={0.5} rotationSpeed={2} />
+
 
       {/** Circle 6 */}
       <TranscendencePlanet
         {...leva}
         hoverText="ft_transcendence"
         meshRef={transRef}
-        onClick={() => {}}
         radius={0.5}
         rotationSpeed={0}
       />
 
-      <Orbit group={[]} radius={2} color={'white'} />
-      <Orbit group={[fdfRef, fractolRef, soLongRef]} radius={4} rotPerSec={0.05} color={'white'} />
-      <Orbit group={[cub3DRef, miniRTRef]} radius={10} color={'white'} rotPerSec={0.025} />
-      <Orbit group={[transRef]} radius={15} color={'white'} rotPerSec={0.0125} />
+      <Orbit group={[bornRef, printfRef, gnlRef]} radius={2} color={'white'} />
+      <Orbit group={[pushSwapRef, [pipexRef, miniTalkRef], [fdfRef, fractolRef, soLongRef]]} radius={6} rotPerSec={0.05} subRotPersec={0.2} color={'white'} subRadius={1}/>
+      <Orbit group={[philoRef, minishellRef]} radius={10} color={'white'} rotPerSec={0.025} />
+      <Orbit group={[netRef, [cub3DRef, miniRTRef], [cpp00Ref, cpp01Ref, cpp02Ref, cpp03Ref, cpp04Ref]]} radius={14} color={'white'} subRadius={1} rotPerSec={0.0125} subRotPersec={0.2}/>
+      <Orbit group={[inceptionRef, [cpp05Ref, cpp06Ref, cpp07Ref, cpp08Ref, cpp09Ref], [webServRef, ircRef]]} subRadius={1} subRotPersec={0.2} radius={18} color={'white'} rotPerSec={0.00625} />
+      <Orbit group={[transRef]} radius={22} color={'white'} rotPerSec={0.00625} />
+
 
       {/* <CameraControls
         ref={cameraControlsRef}

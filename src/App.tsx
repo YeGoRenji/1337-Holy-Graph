@@ -31,21 +31,21 @@ function LandingOnPlanet({ Planet }: { Planet: FC<PlanetProps> }) {
 
   return (
     <group>
-      <Planet meshRef={ref} hoverText={''} onClick={() => {}} radius={0.5} detail={8} rotationSpeed={0.2} />
-      <Float floatIntensity={1} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
-        <mesh scale={0.1} position={[0.5, 0.5, -0.2]}>
+      <Planet meshRef={ref} hoverText={''} radius={0.5} detail={8} rotationSpeed={0.2} />
+      <Float floatIntensity={1} position={[0.5, 0.5, -0.2]} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
+        <mesh scale={0.1}>
           <coneGeometry args={[0.5]}/>
           <meshBasicMaterial wireframe/>
         </mesh>
       </Float>
-      <Float floatIntensity={1} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
-        <mesh scale={0.1} position={[0.7, 0.5, -0.2]}> 
+      <Float floatIntensity={1} position={[0.7, 0.5, -0.2]} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
+        <mesh scale={0.1}> 
           <boxGeometry />
           <meshBasicMaterial wireframe/>
         </mesh>
       </Float>
-      <Float floatIntensity={1} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
-        <mesh scale={0.1} position={[0.9, 0.3, -0.2]}> 
+      <Float floatIntensity={1} position={[0.9, 0.3, -0.2]} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
+        <mesh scale={0.1}> 
           <icosahedronGeometry args={[1, 2]} />
           <meshBasicMaterial wireframe/>
         </mesh>

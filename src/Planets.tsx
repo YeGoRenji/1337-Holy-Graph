@@ -19,7 +19,6 @@ import { planetData } from './PlanetData'
 export type PlanetProps = {
   meshRef: RefObject<Mesh | null>
   hoverText: string
-  onClick: (mesh: Mesh) => void
   radius: number
   detail?: number
   rotationSpeed: number
@@ -31,7 +30,6 @@ const refreshRate = 0.1
 const FdfPlanet: FC<PlanetProps> = ({
   meshRef,
   showTextAlways = false,
-  onClick,
   radius,
   detail = 2,
   hoverText,
@@ -99,7 +97,6 @@ const GrayPlanet: FC<PlanetProps> = ({
   meshRef,
   showTextAlways = false,
   hoverText,
-  onClick,
   radius,
   detail = 3,
   rotationSpeed,
@@ -141,7 +138,7 @@ const GrayPlanet: FC<PlanetProps> = ({
   )
 }
 
-const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, onClick, hoverText, rotationSpeed }) => {
+const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, hoverText, rotationSpeed }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
   const shaderRef = useRef<any>(null)
@@ -215,7 +212,6 @@ const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, onCli
 const SoLongPlanet: FC<PlanetProps> = ({
   meshRef,
   showTextAlways = false,
-  onClick,
   hoverText,
   rotationSpeed,
 }) => {
@@ -305,7 +301,6 @@ const Cub3DPlanet: FC<PlanetProps> = ({
   meshRef,
   showTextAlways = false,
   hoverText,
-  onClick,
   radius,
   detail = 1,
   rotationSpeed,
@@ -408,7 +403,6 @@ const circleSizeFunc = (x: number) => {
 const MiniRTPlanet: FC<PlanetProps> = ({
   meshRef,
   showTextAlways = false,
-  onClick,
   radius,
   hoverText,
   rotationSpeed,
@@ -506,7 +500,6 @@ const MiniRTPlanet: FC<PlanetProps> = ({
 const TranscendencePlanet: FC<PlanetProps> = ({
   meshRef,
   showTextAlways = false,
-  onClick,
   hoverText,
   rotationSpeed,
 }) => {
