@@ -7,7 +7,6 @@ export type SelectedPlanet = {
   planet: FC<PlanetProps>
   mesh: Mesh | null,
   planetInfo: PlanetInfo
-  floatingObjs?: FC<any>[]
 } | null
 
 type SelectPlanetContextType = {

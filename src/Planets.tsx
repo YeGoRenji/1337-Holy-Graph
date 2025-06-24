@@ -468,6 +468,7 @@ const MiniRTPlanet: FC<PlanetProps> = ({
           }
         }}
         >
+        <pointLight color={"#FF4C4C"} distance={10}/>
         <mesh>
           <sphereGeometry args={[radius]} />
           <meshMatcapMaterial transparent opacity={0.2} color={'#FF5050'} />

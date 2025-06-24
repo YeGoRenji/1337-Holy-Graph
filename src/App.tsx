@@ -15,12 +15,19 @@ import { SelectedPlanet, SelectPlanetContext, useSelectPlanetContext } from './c
 import { easing } from 'maath'
 import Button from './components/Button'
 import hdriPath from './assets/hdri/galaxy.hdr'
+import { PlanetInfo } from './PlanetData'
 
 extend({ ScanMaterial })
 extend({ DottedScanMaterial })
 extend({ FractalMaterial })
 
-function LandingOnPlanet({ Planet }: { Planet: FC<PlanetProps> }) {
+const thingiesPos: [x: number, y: number, z: number][] = [
+  [0.5, 0.5, -0.2],
+  [0.7, 0.5, -0.2],
+  [0.9, 0.3, -0.2]
+]
+
+function LandingOnPlanet({ Planet, planetInfo }: { Planet: FC<PlanetProps>, planetInfo: PlanetInfo }) {
   const { camera } = useThree()
   const ref = useRef<Mesh>(null)
 
@@ -32,7 +39,14 @@ function LandingOnPlanet({ Planet }: { Planet: FC<PlanetProps> }) {
   return (
     <group>
       <Planet meshRef={ref} hoverText={''} radius={0.5} detail={8} rotationSpeed={0.2} />
-      <Float floatIntensity={1} position={[0.5, 0.5, -0.2]} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
+      {
+        planetInfo.floatingObjs.map((Thingie, index) => (
+          <Float floatIntensity={1} position={thingiesPos[index]} floatingRange={[-0.05, 0.05]} rotationIntensity={5}>
+            <Thingie/>
+          </Float>
+        ))
+      }
+      {/* <Float floatIntensity={1} position={[0.5, 0.5, -0.2]} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
         <mesh scale={0.1}>
           <coneGeometry args={[0.5]}/>
           <meshBasicMaterial wireframe/>
@@ -49,7 +63,7 @@ function LandingOnPlanet({ Planet }: { Planet: FC<PlanetProps> }) {
           <icosahedronGeometry args={[1, 2]} />
           <meshBasicMaterial wireframe/>
         </mesh>
-      </Float>
+      </Float> */}
     </group>
   )
 }
@@ -143,7 +157,7 @@ function App() {
 
           <SelectPlanetContext.Provider value={{selectedPlanet, setSelectedPlanet, setTravelling, isTravelling}}>
 
-            {(!isTravelling && selectedPlanet) ? <LandingOnPlanet Planet={selectedPlanet.planet} /> : 
+            {(!isTravelling && selectedPlanet) ? <LandingOnPlanet Planet={selectedPlanet.planet} planetInfo={selectedPlanet.planetInfo}  /> : 
               <HolyGraph3D />
             }
 
