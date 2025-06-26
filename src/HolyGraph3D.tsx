@@ -201,22 +201,22 @@ function HolyGraph3D({}: Props) {
 
       <GrayPlanet {...leva} hoverText="NetPractice" meshRef={netRef} radius={0.5} rotationSpeed={2} />
 
-      <GrayPlanet {...leva} hoverText="CPP Module 00" meshRef={cpp00Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP Module 01" meshRef={cpp01Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP Module 02" meshRef={cpp02Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP Module 03" meshRef={cpp03Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP Module 04" meshRef={cpp04Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP 00" meshRef={cpp00Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP 01" meshRef={cpp01Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP 02" meshRef={cpp02Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP 03" meshRef={cpp03Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP 04" meshRef={cpp04Ref} radius={0.5} rotationSpeed={2} />
 
       {/** Circle 5 */}
       <GrayPlanet {...leva} hoverText="Inception" meshRef={inceptionRef} radius={0.5} rotationSpeed={2} />
       <GrayPlanet {...leva} hoverText="webserv" meshRef={webServRef} radius={0.5} rotationSpeed={2} />
       <GrayPlanet {...leva} hoverText="ft_irc" meshRef={ircRef} radius={0.5} rotationSpeed={2} />
 
-      <GrayPlanet {...leva} hoverText="CPP Module 05" meshRef={cpp05Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP Module 06" meshRef={cpp06Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP Module 07" meshRef={cpp07Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP Module 08" meshRef={cpp08Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP Module 09" meshRef={cpp09Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP 05" meshRef={cpp05Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP 06" meshRef={cpp06Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP 07" meshRef={cpp07Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP 08" meshRef={cpp08Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet {...leva} hoverText="CPP 09" meshRef={cpp09Ref} radius={0.5} rotationSpeed={2} />
 
 
       {/** Circle 6 */}

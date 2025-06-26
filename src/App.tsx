@@ -6,7 +6,7 @@ import { CSSProperties, FC, Suspense, useEffect, useRef, useState } from 'react'
 import ScanMaterial from './materials/ScanMaterial'
 import DottedScanMaterial from './materials/DottedScanMaterial'
 import FractalMaterial from './materials/FractalMaterial'
-import { BrightnessContrast, ChromaticAberration, EffectComposer } from '@react-three/postprocessing'
+import { Bloom, BrightnessContrast, ChromaticAberration, EffectComposer } from '@react-three/postprocessing'
 import { BlendFunction } from 'postprocessing'
 import { LightspeedEffect } from './components/LightSpeed'
 import { PlanetProps } from './Planets'
@@ -46,24 +46,6 @@ function LandingOnPlanet({ Planet, planetInfo }: { Planet: FC<PlanetProps>, plan
           </Float>
         ))
       }
-      {/* <Float floatIntensity={1} position={[0.5, 0.5, -0.2]} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
-        <mesh scale={0.1}>
-          <coneGeometry args={[0.5]}/>
-          <meshBasicMaterial wireframe/>
-        </mesh>
-      </Float>
-      <Float floatIntensity={1} position={[0.7, 0.5, -0.2]} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
-        <mesh scale={0.1}> 
-          <boxGeometry />
-          <meshBasicMaterial wireframe/>
-        </mesh>
-      </Float>
-      <Float floatIntensity={1} position={[0.9, 0.3, -0.2]} floatingRange={[-0.05, 0.05]} rotationIntensity={2}>
-        <mesh scale={0.1}> 
-          <icosahedronGeometry args={[1, 2]} />
-          <meshBasicMaterial wireframe/>
-        </mesh>
-      </Float> */}
     </group>
   )
 }
@@ -110,9 +92,6 @@ function RightBar() {
               )}
             </div>
           </div>
-          {/* <div>
-            <Button style={{width: '100px'}}>Example 1</Button>
-          </div> */}
         </div>
       </div>
       <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
@@ -181,7 +160,7 @@ function App() {
 
 function PostProcessing({p = new Vector3()}: {p?: Vector3}) {
   const [travelEffectParam, setTravelEffectParam] = useState(0);
-  const {setSelectedPlanet, setTravelling, isTravelling, selectedPlanet} = useSelectPlanetContext();
+  const {setTravelling, isTravelling, selectedPlanet} = useSelectPlanetContext();
 
   useFrame((state, delta) => {
     if (isTravelling && travelEffectParam < 1) {

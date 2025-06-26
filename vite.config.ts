@@ -9,6 +9,6 @@ export default defineConfig({
     '**/*.hdr',
   ],
   server: {
-    allowedHosts: true
+    allowedHosts: true,
   }
 })

@@ -1,5 +1,5 @@
 import { FC } from "react"
-import { FdfFloatings, miniRTFloatings } from "./PlanetFloatings"
+import { CubeFloatings, FdfFloatings, FractolFloatings, miniRTFloatings, SoLongFloatings, TransFloatings } from "./PlanetFloatings"
 
 export type PlanetInfo = {
   name: string,
@@ -16,7 +16,7 @@ export const planetData: PlanetData = {
     name: "FdF",
     description: "Implement a wireframe rendering engine to visualize 3D data in 2D space, focusing on projection mapping.",
     skills: ["Computer graphics", "Wireframe rendering", "Projection mapping"],
-    videos: ['myfdf.mp4'],
+    videos: ['fdf1.mp4', 'myfdf.mp4', 'fdf3.mp4'],
     floatingObjs: FdfFloatings()
   },
   minirt: {
@@ -31,27 +31,27 @@ export const planetData: PlanetData = {
     description: "Create fractal images, such as the Mandelbrot set, using graphical programming techniques.",
     skills: ["Graphics programming", "Mathematical concepts", "Optimization techniques"],
     videos: [],
-    floatingObjs: []
+    floatingObjs: FractolFloatings()
   },
   soLong: {
     name: "So_Long",
     description: "Develop a small 2D game using MiniLibX, covering textures, sprites, and tiles.",
     skills: ["Graphics programming", "Game development", "Event handling"],
-    videos: [],
-    floatingObjs: []
+    videos: ['so_long.mp4', 'so_long2.mp4', 'so_long3.mov'],
+    floatingObjs: SoLongFloatings()
   },
   cub3d: {
     name: "Cub3D",
     description: "Create a graphical application inspired by the game 'Wolfenstein 3D', focusing on ray-casting and creating a dynamic view inside a maze.",
     skills: ["Graphics programming", "Ray-casting", "Game development"],
-    videos: [],
-    floatingObjs: []
+    videos: ['Cub3D1.mp4', 'Cub3D2.mp4'],
+    floatingObjs: CubeFloatings()
   },
   ftTranscendence: {
     name: "Ft_Transcendence",
     description: "Recreate the classic game 'Pong'.",
     skills: ["Game development", "Graphics programming"],
-    videos: [],
-    floatingObjs: []
+    videos: ['trans1.mp4', 'trans2.mp4'],
+    floatingObjs: TransFloatings()
   }
 }

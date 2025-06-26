@@ -5,6 +5,7 @@ import { BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Object3D, RepeatWr
 import { useGLTF, useTexture } from '@react-three/drei'
 
 import fractolPath from './assets/models/Fractol.glb'
+import fractolHighPath from './assets/models/FractolHighRes.glb'
 import fractolBaseMap from './assets/textures/MandelBrotSetNew.png'
 import fractolDisplacement from './assets/textures/MandelBrotSetDisplacement.png'
 import fractolNormal from './assets/textures/MandelBrotSetNormalMap.png'
@@ -138,13 +139,13 @@ const GrayPlanet: FC<PlanetProps> = ({
   )
 }
 
-const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, hoverText, rotationSpeed }) => {
+const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, hoverText, rotationSpeed, detail }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
   const shaderRef = useRef<any>(null)
   const {setSelectedPlanet, selectedPlanet, setTravelling} = useSelectPlanetContext();
 
-  const { nodes } = useGLTF(fractolPath)
+  const { nodes } = useGLTF(fractolHighPath)
   const [colorMap, displacement, normalMap] = useTexture(
     [fractolBaseMap, fractolDisplacement, fractolNormal],
     (textures) => {
@@ -158,7 +159,7 @@ const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, hover
 
   useFrame((_state, delta) => {
     if (planetRef.current) {
-      planetRef.current.rotateY(delta * rotationSpeed)
+      planetRef.current.rotateZ(delta * rotationSpeed)
       planetRef.current.scale.lerp(scale.setScalar(hovered ? 1.2 : 1), 10 * delta).clampScalar(1, 1.2)
     }
     if (shaderRef.current) {
@@ -194,13 +195,14 @@ const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, hover
             setSelectedPlanet({ planet: FractolPlanet, mesh: meshRef.current, planetInfo: planetData['fractol'] })
           }
         }}
+        rotation={[Math.PI/2, 0, 0]}
       >
         <meshStandardMaterial
           // color={'#FF9000'}
           map={colorMap}
           normalScale={2}
           displacementMap={displacement}
-          displacementScale={0.05}
+          displacementScale={0.01}
           normalMap={normalMap}
         />
         {/* <fractalMaterial ref={shaderRef}/> */}
@@ -277,6 +279,7 @@ const SoLongPlanet: FC<PlanetProps> = ({
               geometry={nodes.Pacman_Mesh.geometry}
               material={materials.pacman}
               skeleton={nodes.Pacman_Mesh.skeleton}
+              frustumCulled={false}
             />
             <primitive object={nodes.TOP1} />
             <primitive object={nodes.BOTTOM_1} />
@@ -307,7 +310,7 @@ const Cub3DPlanet: FC<PlanetProps> = ({
 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
-  const {setSelectedPlanet, selectedPlanet, setTravelling} = useSelectPlanetContext();
+  const {setSelectedPlanet, selectedPlanet, setTravelling, isTravelling} = useSelectPlanetContext();
 
   const planetRef = useRef<Object3D>(null)
   const [text, setText] = useState<string>('')
@@ -348,7 +351,7 @@ const Cub3DPlanet: FC<PlanetProps> = ({
         <Pumpkin scale={1.005} />
         <mesh>
           <sphereGeometry args={[radius, detail * 16, detail * 8]} />
-          <meshStandardMaterial color={'#303030'} />
+          <meshStandardMaterial color={'#202040'} />
         </mesh>
       </group>
     </group>
@@ -503,6 +506,7 @@ const TranscendencePlanet: FC<PlanetProps> = ({
   showTextAlways = false,
   hoverText,
   rotationSpeed,
+  detail
 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
@@ -550,13 +554,14 @@ const TranscendencePlanet: FC<PlanetProps> = ({
           }
         }}
         >
-        <mesh ref={coreRef} geometry={nodes.Table.geometry}>
+        <mesh ref={coreRef} geometry={nodes.Table.geometry} receiveShadow>
           {/* <icosahedronGeometry args={[radius, detail]} /> */}
           <meshStandardMaterial map={materials.PingPong.map} />
         </mesh>
-        <Racketta geometry={nodes.RightRaketta.geometry} ref={rightPaddleRef} radius={0.56} planetRef={meshRef} />
-        <Ball rightPaddleRef={rightPaddleRef} leftPaddleRef={leftPaddleRef} radius={0.55} />
+        <Racketta detail={detail} geometry={nodes.RightRaketta.geometry} ref={rightPaddleRef} radius={0.56} planetRef={meshRef} />
+        <Ball detail={detail} rightPaddleRef={rightPaddleRef} leftPaddleRef={leftPaddleRef} radius={0.55} />
         <Racketta
+          detail={detail}
           geometry={nodes.LeftRaketta.geometry}
           ref={leftPaddleRef}
           side={-1}
@@ -574,7 +579,8 @@ const Racketta: FC<{
   ref: RefObject<Mesh | null>
   planetRef: RefObject<Mesh | null>
   side?: number
-}> = ({ geometry, radius, planetRef, ref, side = 1 }) => {
+  detail?: number
+}> = ({ geometry, radius, planetRef, ref, side = 1, detail }) => {
   const changeTime = 2
   const matRef = useRef<MeshBasicMaterial>(null)
   const paddleAngleSpan = Math.PI / 8
@@ -611,7 +617,7 @@ const Racketta: FC<{
       stride={0} // Min distance between previous and current point
       interval={1} // Number of frames to wait before next calculation
       attenuation={(width) => width} // A function to define the width in each point along it.
-      target={paddleRef}
+      {...(detail === undefined && { target: paddleRef })}
     >
       <group ref={ref}>
         <mesh
@@ -620,6 +626,7 @@ const Racketta: FC<{
           position={[side * radius, 0, 0]}
           rotation={[Math.PI / 2, 0, 0]}
           geometry={geometry}
+          castShadow
         >
           <meshStandardMaterial ref={matRef} color={'#0166c0'} />
         </mesh>
@@ -634,15 +641,20 @@ function inCollisionRange(rot: number, close: number = Math.PI / 24): boolean {
   return false
 }
 
-const Ball: FC<{ radius: number; rightPaddleRef: RefObject<Mesh | null>; leftPaddleRef: RefObject<Mesh | null> }> = ({
+const Ball: FC<{ detail?: number, radius: number; rightPaddleRef: RefObject<Mesh | null>; leftPaddleRef: RefObject<Mesh | null> }> = ({
   radius,
   rightPaddleRef,
   leftPaddleRef,
+  detail
 }) => {
   const ref = useRef<Mesh>(null)
   const parentRef = useRef<Object3D>(null)
   const matRef = useRef<MeshBasicMaterial>(null)
   const dir = useRef(1)
+
+  useEffect(() => {
+    console.log("detail", detail)
+  });
 
   const collide = (delta: number) => {
     if (ref.current) {
@@ -689,9 +701,9 @@ const Ball: FC<{ radius: number; rightPaddleRef: RefObject<Mesh | null>; leftPad
       stride={0} // Min distance between previous and current point
       interval={1} // Number of frames to wait before next calculation
       attenuation={(width) => width} // A function to define the width in each point along it.
-      target={parentRef}
+      {...(detail === undefined && { target: parentRef })}
     >
-      <group ref={ref} name="Wtf">
+      <group ref={ref}>
         <mesh ref={parentRef} position={[radius, 0, 0]}>
           <sphereGeometry args={[0.03]} />
           <meshStandardMaterial ref={matRef} color={'#FFFFFF'} />
