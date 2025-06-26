@@ -7,5 +7,8 @@ export default defineConfig({
   assetsInclude: [
     '**/*.glb',
     '**/*.hdr',
-  ]
+  ],
+  server: {
+    allowedHosts: true
+  }
 })
