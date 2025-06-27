@@ -77,21 +77,17 @@ function RightBar() {
       <div style={{display: 'flex', flexDirection: 'column', gap: 26}}>
         <h1 style={{ ...defaultTextStyle, fontSize: 50, fontFamily: 'pixel-bold' }}>&gt; {selectedPlanet?.planetInfo.name}</h1>
         <p style={{ ...defaultTextStyle }}>{selectedPlanet?.planetInfo.description}</p>
-        <div style={{...defaultTextStyle}}>
-          <h2 style={{ fontSize: 35, fontFamily: 'pixel-bold' }}>Skills:</h2>
-          <div style={{fontSize: 20, display: 'flex', flexWrap: 'wrap', gap: 20}}>
-            {selectedPlanet?.planetInfo.skills.map(skill => (
-              <div style={{backgroundColor: 'white', color: '#101018', padding: '5px 10px'}}>{skill}</div>
-            ))}
-          </div>
-          <div style={{marginTop: '1rem'}}>
-            <h2 style={{ fontSize: 35, fontFamily: 'pixel-bold' }}>Examples: </h2>
-            <div style={{overflowY: 'scroll', height: '800px'}}>
-              {selectedPlanet?.planetInfo.videos.map(
-                (file) => <video loop muted autoPlay width="100%" src={`/videos/${file}`}/>
-              )}
-            </div>
-          </div>
+        <h2 style={{ ...defaultTextStyle, fontSize: 35, fontFamily: 'pixel-bold' }}>Skills:</h2>
+        <div style={{ ...defaultTextStyle, fontSize: 20, display: 'flex', flexWrap: 'wrap', gap: 20}}>
+          {selectedPlanet?.planetInfo.skills.map(skill => (
+            <div style={{backgroundColor: 'white', color: '#101018', padding: '5px 10px'}}>{skill}</div>
+          ))}
+        </div>
+        <h2 style={{ ...defaultTextStyle, fontSize: 35, fontFamily: 'pixel-bold' }}>Examples: </h2>
+        <div style={{...defaultTextStyle, overflowY: 'scroll'}}>
+          {selectedPlanet?.planetInfo.videos.map(
+            (file) => <video loop muted autoPlay width="100%" src={`/videos/${file}`}/>
+          )}
         </div>
       </div>
       <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
