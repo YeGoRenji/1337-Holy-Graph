@@ -30,21 +30,21 @@ export const planetData: PlanetData = {
     name: "Fract-ol",
     description: "Create fractal images, such as the Mandelbrot set, using graphical programming techniques.",
     skills: ["Graphics programming", "Mathematical concepts", "Optimization techniques"],
-    videos: [],
+    videos: ['fractol1.mp4'],
     floatingObjs: FractolFloatings()
   },
   soLong: {
     name: "So_Long",
     description: "Develop a small 2D game using MiniLibX, covering textures, sprites, and tiles.",
     skills: ["Graphics programming", "Game development", "Event handling"],
-    videos: ['so_long.mp4', 'so_long2.mp4', 'so_long3.mov'],
+    videos: ['so_long.mp4', 'so_long2.mp4', 'so_long3.mov', 'so_long4.mp4', 'so_long5.mov'],
     floatingObjs: SoLongFloatings()
   },
   cub3d: {
     name: "Cub3D",
     description: "Create a graphical application inspired by the game 'Wolfenstein 3D', focusing on ray-casting and creating a dynamic view inside a maze.",
     skills: ["Graphics programming", "Ray-casting", "Game development"],
-    videos: ['Cub3D1.mp4', 'Cub3D2.mp4'],
+    videos: ['Cub3D0.mp4', 'Cub3D1.mp4', 'Cub3D2.mp4', 'Cub3D3.mp4', 'Cub3D4.mp4'],
     floatingObjs: CubeFloatings()
   },
   ftTranscendence: {
