@@ -1,5 +1,5 @@
 // import { useState } from 'react'
-import { Environment, Float, Html, OrbitControls, Stars } from '@react-three/drei'
+import { Environment, Float, Html, OrbitControls, Stars, useGLTF } from '@react-three/drei'
 import { Canvas, extend, useFrame, useThree } from '@react-three/fiber'
 import HolyGraph3D from './HolyGraph3D'
 import { CSSProperties, FC, Suspense, useEffect, useRef, useState } from 'react'
@@ -16,6 +16,14 @@ import { easing } from 'maath'
 import Button from './components/Button'
 import hdriPath from './assets/hdri/galaxy.hdr'
 import { PlanetInfo } from './PlanetData'
+
+const models = import.meta.glob('./assets/models/*.glb');
+
+Object.values(models).forEach(async elt => {
+  const path = (await elt()) as string;
+
+  useGLTF.preload(path);
+})
 
 extend({ ScanMaterial })
 extend({ DottedScanMaterial })
@@ -161,7 +169,6 @@ function PostProcessing({p = new Vector3()}: {p?: Vector3}) {
   useFrame((state, delta) => {
     if (isTravelling && travelEffectParam < 1) {
       setTravelEffectParam((prev) => MathUtils.clamp(prev + delta / 2, 0, 1));
-      // console.log(travelEffectParam);
       if (selectedPlanet && selectedPlanet.mesh !== null) {
         // selectedPlanet.mesh.localToWorld(p.set(0, 0, 0))
         // state.c
@@ -171,7 +178,6 @@ function PostProcessing({p = new Vector3()}: {p?: Vector3}) {
         easing.dampLookAt(state.camera, selectedPlanet.mesh.position, 0.4, delta / 2);
       }
     } else if (isTravelling) {
-      console.log("Finished");
       setTravelling(false);
     } else {
       setTravelEffectParam((prev) => MathUtils.clamp(prev - delta / 2, 0, 1));

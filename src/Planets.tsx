@@ -15,7 +15,15 @@ import pumpkinPath from './assets/models/pumpkinGeometry.glb'
 import pingpongPath from './assets/models/pingpong.glb'
 import { RotationAwareTrail } from './components/RotationAwareTrail'
 import { useSelectPlanetContext } from './context/selectPlanetContext'
-import { planetData } from './PlanetData'
+import { Category, categoryToColor, planetData } from './PlanetData'
+
+
+useGLTF.preload(fractolPath);
+useGLTF.preload(fractolHighPath);
+useGLTF.preload(pacmanPath);
+useGLTF.preload(pumpkinPath);
+useGLTF.preload(pingpongPath);
+
 
 export type PlanetProps = {
   meshRef: RefObject<Mesh | null>
@@ -24,6 +32,7 @@ export type PlanetProps = {
   detail?: number
   rotationSpeed: number
   showTextAlways?: boolean
+  category?: Category
 }
 
 const refreshRate = 0.1
@@ -101,6 +110,7 @@ const GrayPlanet: FC<PlanetProps> = ({
   radius,
   detail = 3,
   rotationSpeed,
+  category
 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
@@ -133,7 +143,7 @@ const GrayPlanet: FC<PlanetProps> = ({
       </Billboard>
       <mesh ref={planetRef} onPointerEnter={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
         <icosahedronGeometry args={[radius, detail]} />
-        <meshStandardMaterial flatShading color={'#424242'} />
+        <meshStandardMaterial flatShading color={category ? categoryToColor[category] : '#424242'} />
       </mesh>
     </group>
   )
@@ -145,7 +155,7 @@ const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, hover
   const shaderRef = useRef<any>(null)
   const {setSelectedPlanet, selectedPlanet, setTravelling} = useSelectPlanetContext();
 
-  const { nodes } = useGLTF(fractolHighPath)
+  const { nodes } = useGLTF(detail ? fractolHighPath : fractolPath)
   const [colorMap, displacement, normalMap] = useTexture(
     [fractolBaseMap, fractolDisplacement, fractolNormal],
     (textures) => {
@@ -652,9 +662,6 @@ const Ball: FC<{ detail?: number, radius: number; rightPaddleRef: RefObject<Mesh
   const matRef = useRef<MeshBasicMaterial>(null)
   const dir = useRef(1)
 
-  useEffect(() => {
-    console.log("detail", detail)
-  });
 
   const collide = (delta: number) => {
     if (ref.current) {
@@ -674,15 +681,12 @@ const Ball: FC<{ detail?: number, radius: number; rightPaddleRef: RefObject<Mesh
           let inRight = Math.abs(ref.current.rotation.x) < Math.PI / 2
 
           if (inRight) {
-            // console.log("in right!")
+            // ("in right!")
             if (inCollisionRange(rightPaddleRef.current.rotation.z, Math.PI / 16)) {
-              // console.log("Collide with right!")
               collide(delta)
             }
           } else {
-            // console.log("in left!")
             if (inCollisionRange(leftPaddleRef.current.rotation.z, Math.PI / 16)) {
-              // console.log("Collide with left!")
               collide(delta)
             }
           }

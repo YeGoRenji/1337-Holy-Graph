@@ -13,6 +13,7 @@ import { RefObject, useEffect, useRef } from 'react'
 import { CameraControls, Ring } from '@react-three/drei'
 import { useControls } from 'leva'
 import { useSelectPlanetContext } from './context/selectPlanetContext'
+import { Category } from './PlanetData'
 
 type Props = {}
 
@@ -149,13 +150,13 @@ function HolyGraph3D({}: Props) {
 
   return (
     <group>
-      <GrayPlanet {...leva} hoverText="libft" meshRef={libftRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.algorithmic} {...leva} hoverText="libft" meshRef={libftRef} radius={0.5} rotationSpeed={2} />
 
       {/** Circle 1 */}
-      <GrayPlanet {...leva} hoverText="Born2beroot" meshRef={bornRef} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="ft_printf" meshRef={printfRef} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="get_next_line" meshRef={gnlRef} radius={0.5} rotationSpeed={2} />
-
+      <GrayPlanet category={Category.system} {...leva} hoverText="Born2beroot" meshRef={bornRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.system} {...leva} hoverText="ft_printf" meshRef={printfRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.system} {...leva} hoverText="get_next_line" meshRef={gnlRef} radius={0.5} rotationSpeed={2} />
+      
       {/** Circle 2 */}
       <SoLongPlanet
         {...leva}
@@ -174,14 +175,14 @@ function HolyGraph3D({}: Props) {
         rotationSpeed={2}
       />
 
-      <GrayPlanet {...leva} hoverText="minitalk" meshRef={miniTalkRef} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="pipex" meshRef={pipexRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.concurrency} {...leva} hoverText="minitalk" meshRef={miniTalkRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.system} {...leva} hoverText="pipex" meshRef={pipexRef} radius={0.5} rotationSpeed={2} />
 
-      <GrayPlanet {...leva} hoverText="push_swap" meshRef={pushSwapRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.algorithmic} {...leva} hoverText="push_swap" meshRef={pushSwapRef} radius={0.5} rotationSpeed={2} />
 
       {/** Circle 3 */}
-      <GrayPlanet {...leva} hoverText="minishell" meshRef={minishellRef} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="Philosophers" meshRef={philoRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.system} {...leva} hoverText="minishell" meshRef={minishellRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.concurrency} {...leva} hoverText="Philosophers" meshRef={philoRef} radius={0.5} rotationSpeed={2} />
 
       {/** Circle 4 */}
       <Cub3DPlanet
@@ -199,24 +200,24 @@ function HolyGraph3D({}: Props) {
         rotationSpeed={0}
       />
 
-      <GrayPlanet {...leva} hoverText="NetPractice" meshRef={netRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.networking} {...leva} hoverText="NetPractice" meshRef={netRef} radius={0.5} rotationSpeed={2} />
 
-      <GrayPlanet {...leva} hoverText="CPP 00" meshRef={cpp00Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP 01" meshRef={cpp01Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP 02" meshRef={cpp02Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP 03" meshRef={cpp03Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP 04" meshRef={cpp04Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 00" meshRef={cpp00Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 01" meshRef={cpp01Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 02" meshRef={cpp02Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 03" meshRef={cpp03Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 04" meshRef={cpp04Ref} radius={0.5} rotationSpeed={2} />
 
       {/** Circle 5 */}
-      <GrayPlanet {...leva} hoverText="Inception" meshRef={inceptionRef} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="webserv" meshRef={webServRef} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="ft_irc" meshRef={ircRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.system} {...leva} hoverText="Inception" meshRef={inceptionRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.networking} {...leva} hoverText="webserv" meshRef={webServRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.networking} {...leva} hoverText="ft_irc" meshRef={ircRef} radius={0.5} rotationSpeed={2} />
 
-      <GrayPlanet {...leva} hoverText="CPP 05" meshRef={cpp05Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP 06" meshRef={cpp06Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP 07" meshRef={cpp07Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP 08" meshRef={cpp08Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet {...leva} hoverText="CPP 09" meshRef={cpp09Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 05" meshRef={cpp05Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 06" meshRef={cpp06Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 07" meshRef={cpp07Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 08" meshRef={cpp08Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 09" meshRef={cpp09Ref} radius={0.5} rotationSpeed={2} />
 
 
       {/** Circle 6 */}
@@ -235,16 +236,6 @@ function HolyGraph3D({}: Props) {
       <Orbit group={[inceptionRef, [cpp05Ref, cpp06Ref, cpp07Ref, cpp08Ref, cpp09Ref], [webServRef, ircRef]]} subRadius={1} subRotPersec={0.2} radius={18} color={'white'} rotPerSec={0.00625} />
       <Orbit group={[transRef]} radius={22} color={'white'} rotPerSec={0.00625} />
 
-
-      {/* <CameraControls
-        ref={cameraControlsRef}
-        minDistance={10}
-        maxDistance={69}
-        dragToOffset={false}
-        makeDefault
-      /> */}
-      {/* <Orbit radius={1} color={"white"}/> */}
-      {/* <Ring args={[0.89, 0.9]}/> */}
     </group>
   )
 }

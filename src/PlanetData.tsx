@@ -23,7 +23,7 @@ export const planetData: PlanetData = {
     name: "MiniRT",
     description: "Develop a simple ray tracer to render 3D scenes, focusing on light reflection, shadows, and object interactions.",
     skills: ["Ray tracing", "3D graphics programming", "Mathematical concepts in computer graphics"],
-    videos: [],
+    videos: ['miniRT1.mp4'],
     floatingObjs: miniRTFloatings()
   },
   fractol: {
@@ -37,7 +37,7 @@ export const planetData: PlanetData = {
     name: "So_Long",
     description: "Develop a small 2D game using MiniLibX, covering textures, sprites, and tiles.",
     skills: ["Graphics programming", "Game development", "Event handling"],
-    videos: ['so_long.mp4', 'so_long2.mp4', 'so_long3.mov', 'so_long4.mp4', 'so_long5.mov'],
+    videos: ['so_long.mp4', 'so_long2.mp4', 'so_long3.mp4', 'so_long4.mp4', 'so_long5.mp4'],
     floatingObjs: SoLongFloatings()
   },
   cub3d: {
@@ -54,4 +54,24 @@ export const planetData: PlanetData = {
     videos: ['trans1.mp4', 'trans2.mp4'],
     floatingObjs: TransFloatings()
   }
+}
+
+export enum Category {
+  graphics,
+  networking,
+  concurrency,
+  system,
+  algorithmic,
+  cpp,
+  web
+}
+
+export const categoryToColor: Record<Category, string> = {
+  [Category.graphics]: '#BF00FF',
+  [Category.networking]: '#488fb5',
+  [Category.concurrency]: '#ccad52',
+  [Category.system]: '#6C757D',
+  [Category.algorithmic]: '#cc526a',
+  [Category.cpp]: '#338053',
+  [Category.web]: '#2ECC71'
 }
