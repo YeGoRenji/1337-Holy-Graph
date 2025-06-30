@@ -14,6 +14,7 @@ import { CameraControls, Ring } from '@react-three/drei'
 import { useControls } from 'leva'
 import { useSelectPlanetContext } from './context/selectPlanetContext'
 import { Category } from './PlanetData'
+import { useCategoryContext } from './context/CategoryContext'
 
 type Props = {}
 
@@ -88,6 +89,7 @@ function rotateAroundPointSubOrbit(time: number, rotPerSec1: number, phase1: num
 
 function HolyGraph3D({}: Props) {
   const libftRef = useRef<Mesh>(null)
+  const { selectedCategories } = useCategoryContext();
 
   // Circle 1
   const bornRef = useRef<Mesh>(null)
@@ -150,12 +152,12 @@ function HolyGraph3D({}: Props) {
 
   return (
     <group>
-      <GrayPlanet category={Category.algorithmic} {...leva} hoverText="libft" meshRef={libftRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.Algorithmic} {...leva} hoverText="libft" meshRef={libftRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.Algorithmic])} />
 
       {/** Circle 1 */}
-      <GrayPlanet category={Category.system} {...leva} hoverText="Born2beroot" meshRef={bornRef} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.system} {...leva} hoverText="ft_printf" meshRef={printfRef} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.system} {...leva} hoverText="get_next_line" meshRef={gnlRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.System} {...leva} hoverText="Born2beroot" meshRef={bornRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.System])} />
+      <GrayPlanet category={Category.System} {...leva} hoverText="ft_printf" meshRef={printfRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.System])} />
+      <GrayPlanet category={Category.System} {...leva} hoverText="get_next_line" meshRef={gnlRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.System])} />
       
       {/** Circle 2 */}
       <SoLongPlanet
@@ -175,14 +177,14 @@ function HolyGraph3D({}: Props) {
         rotationSpeed={2}
       />
 
-      <GrayPlanet category={Category.concurrency} {...leva} hoverText="minitalk" meshRef={miniTalkRef} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.system} {...leva} hoverText="pipex" meshRef={pipexRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.Concurrency} {...leva} hoverText="minitalk" meshRef={miniTalkRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.Concurrency])} />
+      <GrayPlanet category={Category.System} {...leva} hoverText="pipex" meshRef={pipexRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.System])} />
 
-      <GrayPlanet category={Category.algorithmic} {...leva} hoverText="push_swap" meshRef={pushSwapRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.Algorithmic} {...leva} hoverText="push_swap" meshRef={pushSwapRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.Algorithmic])} />
 
       {/** Circle 3 */}
-      <GrayPlanet category={Category.system} {...leva} hoverText="minishell" meshRef={minishellRef} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.concurrency} {...leva} hoverText="Philosophers" meshRef={philoRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.System} {...leva} hoverText="minishell" meshRef={minishellRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.System])} />
+      <GrayPlanet category={Category.Concurrency} {...leva} hoverText="Philosophers" meshRef={philoRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.Concurrency])} />
 
       {/** Circle 4 */}
       <Cub3DPlanet
@@ -200,24 +202,24 @@ function HolyGraph3D({}: Props) {
         rotationSpeed={0}
       />
 
-      <GrayPlanet category={Category.networking} {...leva} hoverText="NetPractice" meshRef={netRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.Networking} {...leva} hoverText="NetPractice" meshRef={netRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.Networking])} />
 
-      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 00" meshRef={cpp00Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 01" meshRef={cpp01Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 02" meshRef={cpp02Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 03" meshRef={cpp03Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 04" meshRef={cpp04Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.OOP} {...leva} hoverText="CPP 00" meshRef={cpp00Ref} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.OOP])} />
+      <GrayPlanet category={Category.OOP} {...leva} hoverText="CPP 01" meshRef={cpp01Ref} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.OOP])} />
+      <GrayPlanet category={Category.OOP} {...leva} hoverText="CPP 02" meshRef={cpp02Ref} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.OOP])} />
+      <GrayPlanet category={Category.OOP} {...leva} hoverText="CPP 03" meshRef={cpp03Ref} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.OOP])} />
+      <GrayPlanet category={Category.OOP} {...leva} hoverText="CPP 04" meshRef={cpp04Ref} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.OOP])} />
 
       {/** Circle 5 */}
-      <GrayPlanet category={Category.system} {...leva} hoverText="Inception" meshRef={inceptionRef} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.networking} {...leva} hoverText="webserv" meshRef={webServRef} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.networking} {...leva} hoverText="ft_irc" meshRef={ircRef} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.System} {...leva} hoverText="Inception" meshRef={inceptionRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.System])} />
+      <GrayPlanet category={Category.Networking} {...leva} hoverText="webserv" meshRef={webServRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.Networking])} />
+      <GrayPlanet category={Category.Networking} {...leva} hoverText="ft_irc" meshRef={ircRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.Networking])} />
 
-      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 05" meshRef={cpp05Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 06" meshRef={cpp06Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 07" meshRef={cpp07Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 08" meshRef={cpp08Ref} radius={0.5} rotationSpeed={2} />
-      <GrayPlanet category={Category.cpp} {...leva} hoverText="CPP 09" meshRef={cpp09Ref} radius={0.5} rotationSpeed={2} />
+      <GrayPlanet category={Category.OOP} {...leva} hoverText="CPP 05" meshRef={cpp05Ref} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.OOP])} />
+      <GrayPlanet category={Category.OOP} {...leva} hoverText="CPP 06" meshRef={cpp06Ref} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.OOP])} />
+      <GrayPlanet category={Category.OOP} {...leva} hoverText="CPP 07" meshRef={cpp07Ref} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.OOP])} />
+      <GrayPlanet category={Category.OOP} {...leva} hoverText="CPP 08" meshRef={cpp08Ref} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.OOP])} />
+      <GrayPlanet category={Category.OOP} {...leva} hoverText="CPP 09" meshRef={cpp09Ref} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.OOP])} />
 
 
       {/** Circle 6 */}

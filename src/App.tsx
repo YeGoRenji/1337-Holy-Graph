@@ -16,6 +16,8 @@ import { easing } from 'maath'
 import Button from './components/Button'
 import hdriPath from './assets/hdri/galaxy.hdr'
 import { PlanetInfo } from './PlanetData'
+import CategoryFilter from './components/CategoryFilter';
+import { CategoryProvider } from './context/CategoryContext';
 
 const models = import.meta.glob('./assets/models/*.glb');
 
@@ -117,11 +119,12 @@ function App() {
   const [isTravelling, setTravelling] = useState<boolean>(false);
 
   return (
-    <>
+    <CategoryProvider>
       <SelectPlanetContext.Provider value={{selectedPlanet, setSelectedPlanet, setTravelling, isTravelling}}>
         {!isTravelling && selectedPlanet && <RightBar/>}
       </SelectPlanetContext.Provider>
-      <Canvas style={{ height: '100vh', background: '#101018' }}>
+      {!selectedPlanet && <CategoryFilter />}
+      <Canvas dpr={[1, 2]} style={{ height: '100vh', background: '#101018' }}>
 
         <color attach="background" args={['#101018']} />
 
@@ -158,7 +161,7 @@ function App() {
           />
         </Suspense>
       </Canvas>
-    </>
+    </CategoryProvider>
   )
 }
 

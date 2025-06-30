@@ -57,21 +57,17 @@ export const planetData: PlanetData = {
 }
 
 export enum Category {
-  graphics,
-  networking,
-  concurrency,
-  system,
-  algorithmic,
-  cpp,
-  web
+  Networking = 1,
+  Concurrency,
+  System,
+  Algorithmic,
+  OOP,
 }
 
 export const categoryToColor: Record<Category, string> = {
-  [Category.graphics]: '#BF00FF',
-  [Category.networking]: '#488fb5',
-  [Category.concurrency]: '#ccad52',
-  [Category.system]: '#6C757D',
-  [Category.algorithmic]: '#cc526a',
-  [Category.cpp]: '#338053',
-  [Category.web]: '#2ECC71'
+  [Category.Networking]: '#488fb5',
+  [Category.Concurrency]: '#ccad52',
+  [Category.System]: '#6C757D',
+  [Category.Algorithmic]: '#cc526a',
+  [Category.OOP]: '#338053',
 }

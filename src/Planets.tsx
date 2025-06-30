@@ -33,6 +33,7 @@ export type PlanetProps = {
   rotationSpeed: number
   showTextAlways?: boolean
   category?: Category
+  isSelected?: boolean
 }
 
 const refreshRate = 0.1
@@ -44,6 +45,7 @@ const FdfPlanet: FC<PlanetProps> = ({
   detail = 2,
   hoverText,
   rotationSpeed,
+  isSelected = true
 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
@@ -96,7 +98,7 @@ const FdfPlanet: FC<PlanetProps> = ({
           {/* <sphereGeometry args={[radius, 16 * detail, 8 * detail]}/> */}
           <icosahedronGeometry args={[radius, detail]} />
           {/* <Wireframe stroke="#FFFFFF"/> */}
-          <meshBasicMaterial wireframe color={hovered ? '#FFDDAA' : '#FFFFFF'} />
+          <meshBasicMaterial wireframe color={isSelected ? (hovered ? '#FFDDAA' : '#FFFFFF') : '#202020'} />
         </mesh>
       </group>
     </group>
@@ -110,7 +112,8 @@ const GrayPlanet: FC<PlanetProps> = ({
   radius,
   detail = 3,
   rotationSpeed,
-  category
+  category,
+  isSelected
 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
@@ -134,6 +137,10 @@ const GrayPlanet: FC<PlanetProps> = ({
     }
   })
 
+  useEffect(() => {
+    console.log(hoverText, category)
+  })
+
   return (
     <group ref={meshRef}>
       <Billboard>
@@ -143,13 +150,13 @@ const GrayPlanet: FC<PlanetProps> = ({
       </Billboard>
       <mesh ref={planetRef} onPointerEnter={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
         <icosahedronGeometry args={[radius, detail]} />
-        <meshStandardMaterial flatShading color={category ? categoryToColor[category] : '#424242'} />
+        <meshStandardMaterial flatShading color={isSelected ? (category ? categoryToColor[category] : '#424242') : '#202020'} />
       </mesh>
     </group>
   )
 }
 
-const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, hoverText, rotationSpeed, detail }) => {
+const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, hoverText, rotationSpeed, detail, isSelected = true }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
   const shaderRef = useRef<any>(null)
@@ -208,7 +215,7 @@ const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, hover
         rotation={[Math.PI/2, 0, 0]}
       >
         <meshStandardMaterial
-          // color={'#FF9000'}
+          color={isSelected ? (hovered ? '#FF9000' : 'white') : '#202020'}
           map={colorMap}
           normalScale={2}
           displacementMap={displacement}
@@ -226,6 +233,7 @@ const SoLongPlanet: FC<PlanetProps> = ({
   showTextAlways = false,
   hoverText,
   rotationSpeed,
+  isSelected = true
 }) => {
   const { nodes, materials, animations } = useGLTF(pacmanPath)
   const { actions } = useAnimations(animations, meshRef)
@@ -305,6 +313,7 @@ const SoLongPlanet: FC<PlanetProps> = ({
             <primitive object={nodes.neutral_bone} />
           </group>
         </group>
+        <meshBasicMaterial color={isSelected ? (hovered ? '#FFDDAA' : 'white') : '#202020'} />
       </group>
     </group>
   )
@@ -317,6 +326,7 @@ const Cub3DPlanet: FC<PlanetProps> = ({
   radius,
   detail = 1,
   rotationSpeed,
+  isSelected = true
 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
@@ -361,7 +371,7 @@ const Cub3DPlanet: FC<PlanetProps> = ({
         <Pumpkin scale={1.005} />
         <mesh>
           <sphereGeometry args={[radius, detail * 16, detail * 8]} />
-          <meshStandardMaterial color={'#202040'} />
+          <meshStandardMaterial color={isSelected ? '#202040' : '#202020'} />
         </mesh>
       </group>
     </group>
@@ -419,6 +429,7 @@ const MiniRTPlanet: FC<PlanetProps> = ({
   radius,
   hoverText,
   rotationSpeed,
+  isSelected = true
 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
@@ -484,9 +495,9 @@ const MiniRTPlanet: FC<PlanetProps> = ({
         <pointLight color={"#FF4C4C"} distance={10}/>
         <mesh>
           <sphereGeometry args={[radius]} />
-          <meshMatcapMaterial transparent opacity={0.2} color={'#FF5050'} />
+          <meshMatcapMaterial transparent opacity={0.2} color={isSelected ? '#FF5050' : '#202020'} />
           {/* <MeshTransmissionMaterial transparent/> */}
-          <Outlines transparent thickness={4} color={'#FF5050'} />
+          <Outlines transparent thickness={4} color={isSelected ? '#FF5050' : '#202020'} />
         </mesh>
         <group ref={ref}>
           <mesh>
@@ -516,7 +527,8 @@ const TranscendencePlanet: FC<PlanetProps> = ({
   showTextAlways = false,
   hoverText,
   rotationSpeed,
-  detail
+  detail,
+  isSelected = true
 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
@@ -566,7 +578,7 @@ const TranscendencePlanet: FC<PlanetProps> = ({
         >
         <mesh ref={coreRef} geometry={nodes.Table.geometry} receiveShadow>
           {/* <icosahedronGeometry args={[radius, detail]} /> */}
-          <meshStandardMaterial map={materials.PingPong.map} />
+          <meshStandardMaterial color={isSelected ? (hovered ? '#FFDDAA' : 'white') : '#202020'} {...(isSelected && { map: materials.PingPong.map })} />
         </mesh>
         <Racketta detail={detail} geometry={nodes.RightRaketta.geometry} ref={rightPaddleRef} radius={0.56} planetRef={meshRef} />
         <Ball detail={detail} rightPaddleRef={rightPaddleRef} leftPaddleRef={leftPaddleRef} radius={0.55} />
