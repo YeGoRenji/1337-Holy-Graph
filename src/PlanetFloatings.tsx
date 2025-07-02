@@ -1,5 +1,5 @@
 import { useGLTF, useTexture } from "@react-three/drei";
-import { FC } from "react";
+import { FC, useEffect } from "react";
 import blenderHeadPath from "./assets/models/blenderHead.glb"
 import ghostPath from "./assets/models/GhostOrange.glb"
 import cherriesPath from "./assets/models/PacmanCherry.glb"
@@ -17,6 +17,8 @@ import Wall1Path from "./assets/models/Wall1.glb"
 import ghostBlueTex from "./assets/textures/ghostTexBlue.png"
 
 import metalTex from "./assets/textures/Metal.png"
+
+import matcapPorclain from "./assets/textures/matcap-porcelain-white.jpg"
 
 useGLTF.preload(blenderHeadPath)
 useGLTF.preload(ghostPath)
@@ -52,73 +54,86 @@ export const FdfFloatings = () => [FdfCone, FdfBox, FdfIcosa];
 
 function miniRTSuzan(props: any) {
   const { nodes } = useGLTF(blenderHeadPath)
+  const tex = useTexture(matcapPorclain);
+
   return (
     <group scale={0.05} {...props} dispose={null}>
       <mesh
-        castShadow
-        receiveShadow
         geometry={nodes.Suzanne.geometry}
       >
-        <meshStandardMaterial color={"#FFCCCC"}/>
+        <meshMatcapMaterial matcap={tex} color={"#FFCCCC"}/>
       </mesh>
     </group>
   )
 }
 
 function miniRTCube(props: any) {
+  const tex = useTexture(matcapPorclain);
+
   return (
     <mesh scale={0.1}>
       <boxGeometry/>
-      <meshStandardMaterial color={"#CCFFCC"}/>
+      <meshMatcapMaterial matcap={tex} color={"#CCFFCC"}/>
     </mesh>
   )
 }
 
 function miniRTCone(props: any) {
+  const tex = useTexture(matcapPorclain);
+
   return (
     <mesh scale={0.1}>
       <coneGeometry args={[0.5]}/>
-      <meshStandardMaterial color={"#CCCCFF"}/>
+      <meshMatcapMaterial matcap={tex} color={"#CCCCFF"}/>
     </mesh>
   )
 }
 
 function SoLongGhost(props: any) {
+  const tex = useTexture(matcapPorclain);
+
   const { nodes, materials } = useGLTF(ghostPath)
   return (
     <group scale={0.05} {...props} dispose={null}>
-      <mesh castShadow receiveShadow geometry={nodes.Ghost.geometry} material={materials.Ghost} />
+      <mesh   geometry={nodes.Ghost.geometry}>
+        <meshMatcapMaterial map={materials.Ghost.map} matcap={tex}/>
+      </mesh>
     </group>
   )
 }
 
 function SoLongCherries(props: any) {
+  const tex = useTexture(matcapPorclain);
   const { nodes, materials } = useGLTF(cherriesPath)
   return (
     <group scale={0.05} {...props} dispose={null}>
       <mesh
-        castShadow
-        receiveShadow
+        
+        
         geometry={nodes.Sphere002.geometry}
-        material={materials.sterm}
-      />
+        // material={materials.sterm}
+      >
+        <meshMatcapMaterial color={"#30FF30"} matcap={tex}/>
+      </mesh>
       <mesh
-        castShadow
-        receiveShadow
+        
+        
         geometry={nodes.Sphere002_1.geometry}
-        material={materials.red}
-      />
+      >
+        <meshMatcapMaterial color={"#FF3030"} matcap={tex}/>
+      </mesh>
     </group>
   )
 }
 
 function SoLongGhostBlue(props: any) {
-  const { nodes, materials } = useGLTF(ghostPath)
+  const { nodes } = useGLTF(ghostPath)
+  const tex = useTexture(matcapPorclain);
   const texture = useTexture(ghostBlueTex, (texture) => texture.flipY = false);
   return (
     <group scale={0.05} {...props} dispose={null}>
-      <mesh castShadow receiveShadow geometry={nodes.Ghost.geometry} material={materials.Ghost} >
-        <meshStandardMaterial map={texture} />
+      <mesh   geometry={nodes.Ghost.geometry}>
+        <meshMatcapMaterial map={texture} matcap={tex} />
       </mesh>
     </group>
   )
@@ -130,11 +145,12 @@ function FractolCube(props: any) {
   return (
     <group scale={0.1} {...props} dispose={null}>
       <mesh
-        castShadow
-        receiveShadow
+        
+        
         geometry={nodes.Cube.geometry}
-        material={materials.Yellow}
-      />
+      >
+        <meshMatcapMaterial color={materials.Yellow.color}/>
+      </mesh>
     </group>
   )
 }
@@ -143,7 +159,9 @@ function FractolIcosa(props: any) {
   const { nodes, materials } = useGLTF(IcosaPath)
   return (
     <group scale={0.1} {...props} dispose={null}>
-      <mesh castShadow receiveShadow geometry={nodes.Icosa.geometry} material={materials.Blue} />
+      <mesh   geometry={nodes.Icosa.geometry}>
+        <meshMatcapMaterial color={materials.Blue.color}/>
+      </mesh>
     </group>
   )
 }
@@ -152,41 +170,38 @@ function FractolTetra(props: any) {
   const { nodes, materials } = useGLTF(tetraPath)
   return (
     <group scale={0.1} {...props} dispose={null}>
-      <mesh castShadow receiveShadow geometry={nodes.Tetra.geometry} material={materials.Orange} />
+      <mesh   geometry={nodes.Tetra.geometry}>
+        <meshMatcapMaterial color={materials.Orange.color}/>
+      </mesh>
     </group>
   )
 }
+
 function TransRacketta(props: any) {
   const { nodes, materials } = useGLTF(RackettaPath)
   return (
     <group scale={0.05} {...props} dispose={null}>
-      <mesh castShadow receiveShadow geometry={nodes.Plane.geometry} material={materials.Face} />
-      <mesh castShadow receiveShadow geometry={nodes.Plane_1.geometry} material={materials.Side} />
-      <mesh castShadow receiveShadow geometry={nodes.Plane001.geometry} material={materials.Side} />
       <mesh
-        castShadow
-        receiveShadow
-        geometry={nodes.Plane001_1.geometry}
-        material={materials.White}
-      />
+        
+        
+        geometry={nodes.Racketta_1.geometry}
+      >
+        <meshMatcapMaterial color={materials.White.color}/>
+      </mesh>
       <mesh
-        castShadow
-        receiveShadow
-        geometry={nodes.Plane002.geometry}
-        material={materials.White}
-      />
+        
+        
+        geometry={nodes.Racketta_2.geometry}
+      >
+        <meshMatcapMaterial color={materials.Side.color}/>
+      </mesh>
       <mesh
-        castShadow
-        receiveShadow
-        geometry={nodes.Plane002_1.geometry}
-        material={materials.Side}
-      />
-      <mesh
-        castShadow
-        receiveShadow
-        geometry={nodes.Plane002_2.geometry}
-        material={materials.Face}
-      />
+        
+        
+        geometry={nodes.Racketta_3.geometry}
+      >
+        <meshMatcapMaterial color={materials.Face.color}/>
+      </mesh>
     </group>
   )
 }
@@ -194,7 +209,7 @@ function TransRacketta(props: any) {
 const TransBall: FC = () => (
   <mesh scale={0.02}> 
     <icosahedronGeometry args={[1, 4]}/>
-    <meshStandardMaterial flatShading color={"#EEEEEE"}/>
+    <meshMatcapMaterial flatShading color={"#EEEEEE"}/>
   </mesh>
 )
 
@@ -203,7 +218,9 @@ function CubeWall1(props: any) {
   const { nodes, materials } = useGLTF(Wall1Path)
   return (
     <group scale={0.05} {...props} dispose={null}>
-      <mesh castShadow receiveShadow geometry={nodes.Wall.geometry} material={materials.Material} />
+      <mesh geometry={nodes.Wall.geometry}>
+        <meshMatcapMaterial map={materials.Material.map} />
+      </mesh>
     </group>
   )
 }
@@ -213,8 +230,8 @@ function CubeWall2(props: any) {
   const texture = useTexture(metalTex);
   return (
     <group scale={0.05} {...props} dispose={null}>
-      <mesh castShadow receiveShadow geometry={nodes.Wall.geometry}>
-        <meshStandardMaterial map={texture}/>
+      <mesh geometry={nodes.Wall.geometry}>
+        <meshMatcapMaterial map={texture}/>
       </mesh>
     </group>
   )
@@ -222,16 +239,17 @@ function CubeWall2(props: any) {
 
 function CubeFire(props: any) {
   const { nodes, materials } = useGLTF(afiaPath)
+
   return (
     <group scale={0.08} {...props} dispose={null}>
       <mesh
-        castShadow
-        receiveShadow
         geometry={nodes.Plane.geometry}
         position={[0, 1, -1]}
-        material={materials['Material.001']}
+        // material={materials['Material.001']}
         rotation={[Math.PI / 2, 0, -Math.PI / 2]}
-      />
+      >
+        <meshMatcapMaterial alphaTest={0.5} map={materials['Material.001'].map} />
+      </mesh>
     </group>
   )
 }

@@ -96,7 +96,10 @@ function RightBar() {
         <h2 style={{ ...defaultTextStyle, fontSize: 35, fontFamily: 'pixel-bold' }}>Examples: </h2>
         <div style={{...defaultTextStyle, overflowY: 'scroll'}}>
           {selectedPlanet?.planetInfo.videos.map(
-            (file) => <video loop muted autoPlay width="100%" src={`/videos/${file}`}/>
+            (file) => {
+              const vidRef = useRef<HTMLVideoElement>(null);
+              return <video ref={vidRef} loop muted autoPlay onDoubleClick={() => vidRef.current && window.innerHeight === screen.height ? vidRef.current.requestFullscreen({navigationUI: 'hide'}) :  vidRef.current.requestFullscreen()} width="100%" src={`/videos/${file}`}/>
+            }
           )}
         </div>
       </div>
@@ -137,9 +140,9 @@ function App() {
             backgroundIntensity={0.5}
           />
 
-          <Stars radius={100} depth={50} count={5000} factor={4} saturation={0} fade speed={1} />
+          <Stars radius={100} depth={50} count={500} factor={4} saturation={0} fade speed={1} />
           <ambientLight intensity={1} />
-          <spotLight position={[100, 100, 0]} angle={0.15} penumbra={1} decay={0} intensity={Math.PI} />
+          {/* <spotLight position={[100, 100, 0]} angle={0.15} penumbra={1} decay={0} intensity={Math.PI} />  */}
 
           <SelectPlanetContext.Provider value={{selectedPlanet, setSelectedPlanet, setTravelling, isTravelling}}>
 

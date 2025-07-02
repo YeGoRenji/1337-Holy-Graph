@@ -1,7 +1,7 @@
-import { Billboard, Outlines, Sphere, Text, Trail, useAnimations } from '@react-three/drei'
-import { useFrame, useThree, Vector3 as Vector3Type } from '@react-three/fiber'
+import { Billboard, Outlines, Sphere, Text, useAnimations } from '@react-three/drei'
+import { useFrame, useThree } from '@react-three/fiber'
 import { FC, RefObject, useEffect, useRef, useState } from 'react'
-import { BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Object3D, RepeatWrapping, Vector3 } from 'three'
+import { Box3, BufferGeometry, DoubleSide, Mesh, MeshBasicMaterial, Object3D, RepeatWrapping, Vector3 } from 'three'
 import { useGLTF, useTexture } from '@react-three/drei'
 
 import fractolPath from './assets/models/Fractol.glb'
@@ -17,13 +17,14 @@ import { RotationAwareTrail } from './components/RotationAwareTrail'
 import { useSelectPlanetContext } from './context/selectPlanetContext'
 import { Category, categoryToColor, planetData } from './PlanetData'
 
+import matcapPorclain from "./assets/textures/matcap-porcelain-white.jpg"
+
 
 useGLTF.preload(fractolPath);
 useGLTF.preload(fractolHighPath);
 useGLTF.preload(pacmanPath);
 useGLTF.preload(pumpkinPath);
 useGLTF.preload(pingpongPath);
-
 
 export type PlanetProps = {
   meshRef: RefObject<Mesh | null>
@@ -34,6 +35,7 @@ export type PlanetProps = {
   showTextAlways?: boolean
   category?: Category
   isSelected?: boolean
+  planetScale?: number
 }
 
 const refreshRate = 0.1
@@ -45,7 +47,8 @@ const FdfPlanet: FC<PlanetProps> = ({
   detail = 2,
   hoverText,
   rotationSpeed,
-  isSelected = true
+  isSelected = true,
+  planetScale = 1
 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
@@ -73,7 +76,7 @@ const FdfPlanet: FC<PlanetProps> = ({
   })
 
   return (
-    <group ref={meshRef}>
+    <group ref={meshRef} scale={planetScale}>
       <Billboard>
         <Text font="/10Pixel-Bold.otf" anchorX={'left'} position={[0.5, 0.8, 0]} scale={0.4}>
           {text}
@@ -110,7 +113,7 @@ const GrayPlanet: FC<PlanetProps> = ({
   showTextAlways = false,
   hoverText,
   radius,
-  detail = 3,
+  detail = 2,
   rotationSpeed,
   category,
   isSelected
@@ -135,11 +138,7 @@ const GrayPlanet: FC<PlanetProps> = ({
         }
       }
     }
-  })
-
-  useEffect(() => {
-    console.log(hoverText, category)
-  })
+  })  
 
   return (
     <group ref={meshRef}>
@@ -150,13 +149,14 @@ const GrayPlanet: FC<PlanetProps> = ({
       </Billboard>
       <mesh ref={planetRef} onPointerEnter={() => setHovered(true)} onPointerOut={() => setHovered(false)}>
         <icosahedronGeometry args={[radius, detail]} />
-        <meshStandardMaterial flatShading color={isSelected ? (category ? categoryToColor[category] : '#424242') : '#202020'} />
+        {/* <meshMatcapMaterial opacity={0.5} transparent flatShading color={isSelected ? (category ? categoryToColor[category] : '#424242') : '#202020'} /> */}
+        <meshMatcapMaterial opacity={0.5} transparent flatShading color={isSelected ? (category ? categoryToColor[category] : '#424242') : '#202020'}/>
       </mesh>
     </group>
   )
 }
 
-const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, hoverText, rotationSpeed, detail, isSelected = true }) => {
+const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, hoverText, rotationSpeed, detail, isSelected = true, planetScale = 1 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
   const shaderRef = useRef<any>(null)
@@ -194,7 +194,7 @@ const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, hover
   })
 
   return (
-    <group ref={meshRef}>
+    <group ref={meshRef} scale={planetScale}>
       <Billboard>
         <Text font="/10Pixel-Bold.otf" anchorX={'left'} position={[0.5, 0.8, 0]} scale={0.4}>
           {text}
@@ -214,7 +214,7 @@ const FractolPlanet: FC<PlanetProps> = ({ meshRef, showTextAlways = false, hover
         }}
         rotation={[Math.PI/2, 0, 0]}
       >
-        <meshStandardMaterial
+        <meshMatcapMaterial
           color={isSelected ? (hovered ? '#FF9000' : 'white') : '#202020'}
           map={colorMap}
           normalScale={2}
@@ -233,13 +233,15 @@ const SoLongPlanet: FC<PlanetProps> = ({
   showTextAlways = false,
   hoverText,
   rotationSpeed,
-  isSelected = true
+  isSelected = true,
+  planetScale = 1
 }) => {
   const { nodes, materials, animations } = useGLTF(pacmanPath)
   const { actions } = useAnimations(animations, meshRef)
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
   const {setSelectedPlanet, selectedPlanet, setTravelling} = useSelectPlanetContext();
+
 
   const planetRef = useRef<Object3D>(null)
   const [text, setText] = useState<string>('')
@@ -265,8 +267,10 @@ const SoLongPlanet: FC<PlanetProps> = ({
     }
   })
 
+  const matcapTex = useTexture(matcapPorclain);
+
   return (
-    <group ref={meshRef}>
+    <group ref={meshRef} scale={planetScale}>
       <Billboard>
         <Text font="/10Pixel-Bold.otf" anchorX={'left'} position={[0.5, 0.8, 0]} scale={0.4}>
           {text}
@@ -284,36 +288,38 @@ const SoLongPlanet: FC<PlanetProps> = ({
         }}
         ref={planetRef}
       >
-        <group name="Scene">
-          <group name="Pacman">
-            <skinnedMesh
-              name="Eyes"
-              geometry={nodes.Eyes.geometry}
-              material={materials.pacman}
-              skeleton={nodes.Eyes.skeleton}
-            />
-            <skinnedMesh
-              name="Pacman_Mesh"
-              geometry={nodes.Pacman_Mesh.geometry}
-              material={materials.pacman}
-              skeleton={nodes.Pacman_Mesh.skeleton}
-              frustumCulled={false}
-            />
-            <primitive object={nodes.TOP1} />
-            <primitive object={nodes.BOTTOM_1} />
-            <primitive object={nodes.TOP2} />
-            <primitive object={nodes.TOP3} />
-            <primitive object={nodes.TOP_4} />
-            <primitive object={nodes.TOP_5} />
-            <primitive object={nodes.BOTTOM_2} />
-            <primitive object={nodes.BOTTOM_3} />
-            <primitive object={nodes.BOTTOM_4} />
-            <primitive object={nodes.BOTTOM_5} />
-            <primitive object={nodes.eyes} />
-            <primitive object={nodes.neutral_bone} />
-          </group>
+        <group name="Pacman">
+          <skinnedMesh
+            name="Eyes"
+            geometry={nodes.Eyes.geometry}
+            // material={materials.pacman}
+            skeleton={nodes.Eyes.skeleton}
+            frustumCulled={false}
+          >
+            <meshMatcapMaterial matcap={matcapTex} color={"#000000"}/>
+          </skinnedMesh>
+          <skinnedMesh
+            name="Pacman_Mesh"
+            geometry={nodes.Pacman_Mesh.geometry}
+            // material={materials.pacman}
+            skeleton={nodes.Pacman_Mesh.skeleton}
+            frustumCulled={false}
+          >
+            <meshMatcapMaterial matcap={matcapTex} map={materials.pacman.map}/>
+          </skinnedMesh>
+          <primitive object={nodes.TOP1} />
+          <primitive object={nodes.BOTTOM_1} />
+          <primitive object={nodes.TOP2} />
+          <primitive object={nodes.TOP3} />
+          <primitive object={nodes.TOP_4} />
+          <primitive object={nodes.TOP_5} />
+          <primitive object={nodes.BOTTOM_2} />
+          <primitive object={nodes.BOTTOM_3} />
+          <primitive object={nodes.BOTTOM_4} />
+          <primitive object={nodes.BOTTOM_5} />
+          <primitive object={nodes.eyes} />
+          <primitive object={nodes.neutral_bone} />
         </group>
-        <meshBasicMaterial color={isSelected ? (hovered ? '#FFDDAA' : 'white') : '#202020'} />
       </group>
     </group>
   )
@@ -326,7 +332,8 @@ const Cub3DPlanet: FC<PlanetProps> = ({
   radius,
   detail = 1,
   rotationSpeed,
-  isSelected = true
+  isSelected = true,
+  planetScale = 1
 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
@@ -353,7 +360,7 @@ const Cub3DPlanet: FC<PlanetProps> = ({
   })
 
   return (
-    <group ref={meshRef}>
+    <group ref={meshRef} scale={planetScale}>
       <Billboard>
         <Text font="/10Pixel-Bold.otf" anchorX={'left'} position={[0.5, 0.8, 0]} scale={0.4}>
           {text}
@@ -371,7 +378,7 @@ const Cub3DPlanet: FC<PlanetProps> = ({
         <Pumpkin scale={1.005} />
         <mesh>
           <sphereGeometry args={[radius, detail * 16, detail * 8]} />
-          <meshStandardMaterial color={isSelected ? '#202040' : '#202020'} />
+          <meshMatcapMaterial color={isSelected ? '#202040' : '#202020'} />
         </mesh>
       </group>
     </group>
@@ -402,7 +409,7 @@ const Pumpkin: FC<{ scale: number }> = ({ scale }) => {
 
   return (
     <mesh geometry={nodes.Pumpkin.geometry} scale={scale} dispose={null} ref={ref} rotation={[Math.PI / 2, 0, 0]}>
-      {/* <meshStandardMaterial color={"#FF0000"}/> */}
+      {/* <meshMatcapMaterial color={"#FF0000"}/> */}
       <scanMaterial ref={shaderRef} />
       {/* <Geometry>
         <Base geometry={nodes.Pumpkin.geometry}/>
@@ -429,7 +436,8 @@ const MiniRTPlanet: FC<PlanetProps> = ({
   radius,
   hoverText,
   rotationSpeed,
-  isSelected = true
+  isSelected = true,
+  planetScale = 1
 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
@@ -477,7 +485,7 @@ const MiniRTPlanet: FC<PlanetProps> = ({
   })
   const { camera } = useThree()
   return (
-    <group ref={meshRef}>
+    <group ref={meshRef} scale={planetScale}>
       <Billboard>
         <Text font="/10Pixel-Bold.otf" anchorX={'left'} position={[0.5, 0.8, 0]} scale={0.4}>
           {text}
@@ -528,7 +536,8 @@ const TranscendencePlanet: FC<PlanetProps> = ({
   hoverText,
   rotationSpeed,
   detail,
-  isSelected = true
+  isSelected = true,
+  planetScale = 1
 }) => {
   const [hovered, setHovered] = useState(false)
   const scale = new Vector3()
@@ -561,7 +570,7 @@ const TranscendencePlanet: FC<PlanetProps> = ({
   })
 
   return (
-    <group ref={meshRef}>
+    <group ref={meshRef} scale={planetScale}>
       <Billboard>
         <Text font="/10Pixel-Bold.otf" anchorX={'left'} position={[0.5, 0.8, 0]} scale={0.4}>
           {text}
@@ -576,9 +585,9 @@ const TranscendencePlanet: FC<PlanetProps> = ({
           }
         }}
         >
-        <mesh ref={coreRef} geometry={nodes.Table.geometry} receiveShadow>
+        <mesh ref={coreRef} geometry={nodes.Table.geometry} >
           {/* <icosahedronGeometry args={[radius, detail]} /> */}
-          <meshStandardMaterial color={isSelected ? (hovered ? '#FFDDAA' : 'white') : '#202020'} {...(isSelected && { map: materials.PingPong.map })} />
+          <meshMatcapMaterial color={isSelected ? (hovered ? '#FFDDAA' : 'white') : '#202020'} {...(isSelected && { map: materials.PingPong.map })} />
         </mesh>
         <Racketta detail={detail} geometry={nodes.RightRaketta.geometry} ref={rightPaddleRef} radius={0.56} planetRef={meshRef} />
         <Ball detail={detail} rightPaddleRef={rightPaddleRef} leftPaddleRef={leftPaddleRef} radius={0.55} />
@@ -630,30 +639,18 @@ const Racketta: FC<{
   })
 
   return (
-    <RotationAwareTrail
-      width={0.9} // Width of the line
-      color={'#FFFFFF'} // Color of the line
-      length={7.5} // Length of the line
-      decay={1} // How fast the line fades away
-      local={true} // Use local coordinates instead of world coordinates
-      stride={0} // Min distance between previous and current point
-      interval={1} // Number of frames to wait before next calculation
-      attenuation={(width) => width} // A function to define the width in each point along it.
-      {...(detail === undefined && { target: paddleRef })}
-    >
-      <group ref={ref}>
-        <mesh
-          ref={paddleRef}
-          scale={0.8}
-          position={[side * radius, 0, 0]}
-          rotation={[Math.PI / 2, 0, 0]}
-          geometry={geometry}
-          castShadow
-        >
-          <meshStandardMaterial ref={matRef} color={'#0166c0'} />
-        </mesh>
-      </group>
-    </RotationAwareTrail>
+    <group ref={ref}>
+      <mesh
+        ref={paddleRef}
+        scale={0.8}
+        position={[side * radius, 0, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+        geometry={geometry}
+        
+      >
+        <meshMatcapMaterial ref={matRef} color={'#0166c0'} />
+      </mesh>
+    </group>
   )
 }
 
@@ -708,25 +705,12 @@ const Ball: FC<{ detail?: number, radius: number; rightPaddleRef: RefObject<Mesh
   })
 
   return (
-    <RotationAwareTrail
-      width={0.5} // Width of the line
-      color={'white'} // Color of the line
-      length={2.5} // Length of the line
-      decay={1} // How fast the line fades away
-      local={true} // Use local coordinates instead of world coordinates
-      stride={0} // Min distance between previous and current point
-      interval={1} // Number of frames to wait before next calculation
-      attenuation={(width) => width} // A function to define the width in each point along it.
-      {...(detail === undefined && { target: parentRef })}
-    >
-      <group ref={ref}>
-        <mesh ref={parentRef} position={[radius, 0, 0]}>
-          <sphereGeometry args={[0.03]} />
-          <meshStandardMaterial ref={matRef} color={'#FFFFFF'} />
-        </mesh>
-      </group>
-      <meshBasicMaterial color={'red'} />
-    </RotationAwareTrail>
+    <group ref={ref}>
+      <mesh ref={parentRef} position={[radius, 0, 0]}>
+        <sphereGeometry args={[0.03]} />
+        <meshMatcapMaterial ref={matRef} color={'#FFFFFF'} />
+      </mesh>
+    </group>
   )
 }
 

@@ -8,9 +8,9 @@ import {
   SoLongPlanet,
   TranscendencePlanet,
 } from './Planets'
-import { Mesh, Vector3 } from 'three'
+import { Mesh } from 'three'
 import { RefObject, useEffect, useRef } from 'react'
-import { CameraControls, Ring } from '@react-three/drei'
+import { Ring } from '@react-three/drei'
 import { useControls } from 'leva'
 import { useSelectPlanetContext } from './context/selectPlanetContext'
 import { Category } from './PlanetData'
@@ -167,14 +167,16 @@ function HolyGraph3D({}: Props) {
         radius={0}
         detail={0}
         rotationSpeed={2}
+        planetScale={1.5}
       />
-      <FdfPlanet {...leva} hoverText="FdF" meshRef={fdfRef} radius={0.5} rotationSpeed={2} />
+      <FdfPlanet {...leva} hoverText="FdF" meshRef={fdfRef} radius={0.5} rotationSpeed={2} planetScale={1.5} />
       <FractolPlanet
         {...leva}
         hoverText="fract-ol"
         meshRef={fractolRef}
         radius={0}
         rotationSpeed={2}
+        planetScale={1.5}
       />
 
       <GrayPlanet category={Category.Concurrency} {...leva} hoverText="minitalk" meshRef={miniTalkRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.Concurrency])} />
@@ -193,6 +195,7 @@ function HolyGraph3D({}: Props) {
         meshRef={cub3DRef}
         radius={0.5}
         rotationSpeed={0}
+        planetScale={1.5}
       />
       <MiniRTPlanet
         {...leva}
@@ -200,6 +203,7 @@ function HolyGraph3D({}: Props) {
         meshRef={miniRTRef}
         radius={0.5}
         rotationSpeed={0}
+        planetScale={1.5}
       />
 
       <GrayPlanet category={Category.Networking} {...leva} hoverText="NetPractice" meshRef={netRef} radius={0.5} rotationSpeed={2} isSelected={selectedCategories.includes(Category[Category.Networking])} />
@@ -229,6 +233,7 @@ function HolyGraph3D({}: Props) {
         meshRef={transRef}
         radius={0.5}
         rotationSpeed={0}
+        planetScale={1.5}
       />
 
       <Orbit group={[bornRef, printfRef, gnlRef]} radius={2} color={'white'} />

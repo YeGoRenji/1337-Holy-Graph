@@ -34,7 +34,8 @@ const CategoryFilter = () => {
       fontFamily: 'pixel',
       backgroundColor: 'rgba(0, 0, 0, 0.25)',
       padding: '20px',
-      borderRadius: '10px'
+      borderRadius: '10px',
+      fontSize: '30px'
     }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem'}}>
         <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
@@ -45,8 +46,8 @@ const CategoryFilter = () => {
             style={{ display: 'none' }} // Hide original checkbox
           />
           <span style={{
-            width: '20px',
-            height: '20px',
+            width: '25px',
+            height: '25px',
             borderRadius: '50%',
             border: '2px solid white',
             backgroundColor: selectedCategories.length === categories.length ? 'white' : 'transparent',
@@ -68,8 +69,8 @@ const CategoryFilter = () => {
                 style={{ display: 'none' }} // Hide original checkbox
               />
               <span style={{
-                width: '20px',
-                height: '20px',
+                width: '25px',
+                height: '25px',
                 borderRadius: '50%',
                 border: `2px solid ${categoryToColor[Category[category as keyof typeof Category] as unknown as Category]}`,
                 backgroundColor: selectedCategories.includes(category) ? categoryToColor[Category[category as keyof typeof Category] as unknown as Category] : 'transparent',

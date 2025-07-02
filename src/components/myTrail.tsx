@@ -117,6 +117,7 @@ export const MyTrail: ForwardRefComponent<
 
     if (t) {
       setAnchor(t)
+      // t.scale
     }
   }, [points, target])
 
