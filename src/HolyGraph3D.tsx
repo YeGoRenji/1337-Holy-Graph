@@ -12,7 +12,7 @@ import { Mesh } from 'three'
 import { RefObject, useEffect, useRef } from 'react'
 import { Ring } from '@react-three/drei'
 import { useControls } from 'leva'
-import { useSelectPlanetContext } from './context/selectPlanetContext'
+import { useSelectPlanetContext } from './context/SelectPlanetContext'
 import { Category } from './PlanetData'
 import { useCategoryContext } from './context/CategoryContext'
 

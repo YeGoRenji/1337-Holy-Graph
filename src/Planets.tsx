@@ -14,7 +14,7 @@ import pumpkinPath from './assets/models/pumpkinGeometry.glb'
 
 import pingpongPath from './assets/models/pingpong.glb'
 import { RotationAwareTrail } from './components/RotationAwareTrail'
-import { useSelectPlanetContext } from './context/selectPlanetContext'
+import { useSelectPlanetContext } from './context/SelectPlanetContext'
 import { Category, categoryToColor, planetData } from './PlanetData'
 
 import matcapPorclain from "./assets/textures/matcap-porcelain-white.jpg"
